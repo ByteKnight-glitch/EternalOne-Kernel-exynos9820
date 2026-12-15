@@ -163,6 +163,12 @@ int map_check_no_btf(const struct bpf_map *map,
 		     const struct btf_type *value_type);
 
 extern const struct bpf_map_ops bpf_map_offload_ops;
+extern const struct bpf_map_ops ringbuf_map_ops;
+extern const struct bpf_func_proto bpf_ringbuf_output_proto;
+extern const struct bpf_func_proto bpf_ringbuf_reserve_proto;
+extern const struct bpf_func_proto bpf_ringbuf_submit_proto;
+extern const struct bpf_func_proto bpf_ringbuf_discard_proto;
+extern const struct bpf_func_proto bpf_ringbuf_query_proto;
 
 /* function argument constraints */
 enum bpf_arg_type {
