@@ -11,6 +11,8 @@
  * General Public License for more details.
  */
 #include <linux/bpf.h>
+#include <linux/poll.h>
+#include <linux/vmalloc.h>
 #include <linux/btf.h>
 #include <linux/err.h>
 #include <linux/slab.h>
@@ -783,25 +785,62 @@ const struct bpf_map_ops array_of_maps_map_ops = {
 	.map_check_btf = map_check_no_btf,
 };
 
+struct bpf_ringbuf_stub {
+	struct bpf_map map;
+	void *data;
+	size_t data_size;
+	wait_queue_head_t waitq;
+};
+
 static struct bpf_map *ringbuf_map_alloc(union bpf_attr *attr)
 {
-	struct bpf_map *map;
+	struct bpf_ringbuf_stub *rb;
+	size_t ring_sz;
 
 	if (attr->key_size != 0 || attr->value_size != 0 ||
 	    attr->max_entries == 0)
 		return ERR_PTR(-EINVAL);
 
-	map = kzalloc(sizeof(*map), GFP_USER);
-	if (!map)
+	rb = kzalloc(sizeof(*rb), GFP_USER);
+	if (!rb)
 		return ERR_PTR(-ENOMEM);
 
-	bpf_map_init_from_attr(map, attr);
-	return map;
+	ring_sz = PAGE_ALIGN(max_t(u32, attr->max_entries, PAGE_SIZE));
+	rb->data_size = 2 * PAGE_SIZE + 2 * ring_sz;
+	rb->data = vmalloc_user(rb->data_size);
+	if (!rb->data) {
+		kfree(rb);
+		return ERR_PTR(-ENOMEM);
+	}
+	init_waitqueue_head(&rb->waitq);
+	bpf_map_init_from_attr(&rb->map, attr);
+	return &rb->map;
 }
 
 static void ringbuf_map_free(struct bpf_map *map)
 {
-	kfree(map);
+	struct bpf_ringbuf_stub *rb = container_of(map, struct bpf_ringbuf_stub, map);
+
+	vfree(rb->data);
+	kfree(rb);
+}
+
+int bpf_ringbuf_mmap(struct bpf_map *map, struct vm_area_struct *vma)
+{
+	struct bpf_ringbuf_stub *rb = container_of(map, struct bpf_ringbuf_stub, map);
+
+	if (!rb->data)
+		return -ENODEV;
+	return remap_vmalloc_range(vma, rb->data, vma->vm_pgoff);
+}
+
+unsigned int bpf_ringbuf_poll(struct bpf_map *map, struct file *filp,
+			      struct poll_table_struct *pts)
+{
+	struct bpf_ringbuf_stub *rb = container_of(map, struct bpf_ringbuf_stub, map);
+
+	poll_wait(filp, &rb->waitq, pts);
+	return 0;
 }
 
 static void *ringbuf_map_lookup_elem(struct bpf_map *map, void *key)
