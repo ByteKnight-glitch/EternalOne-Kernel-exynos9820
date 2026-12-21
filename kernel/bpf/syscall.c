@@ -10,6 +10,7 @@
  * General Public License for more details.
  */
 #include <linux/bpf.h>
+#include <linux/poll.h>
 #include <linux/bpf_trace.h>
 #include <linux/btf.h>
 #include <linux/syscalls.h>
@@ -381,6 +382,28 @@ static ssize_t bpf_dummy_write(struct file *filp, const char __user *buf,
 	return -EINVAL;
 }
 
+extern int bpf_ringbuf_mmap(struct bpf_map *map, struct vm_area_struct *vma);
+extern unsigned int bpf_ringbuf_poll(struct bpf_map *map, struct file *filp,
+				     struct poll_table_struct *pts);
+
+static int bpf_map_mmap(struct file *filp, struct vm_area_struct *vma)
+{
+	struct bpf_map *map = filp->private_data;
+
+	if (map && map->map_type == BPF_MAP_TYPE_RINGBUF)
+		return bpf_ringbuf_mmap(map, vma);
+	return -ENOTSUPP;
+}
+
+static unsigned int bpf_map_poll(struct file *filp, struct poll_table_struct *pts)
+{
+	struct bpf_map *map = filp->private_data;
+
+	if (map && map->map_type == BPF_MAP_TYPE_RINGBUF)
+		return bpf_ringbuf_poll(map, filp, pts);
+	return POLLERR;
+}
+
 const struct file_operations bpf_map_fops = {
 #ifdef CONFIG_PROC_FS
 	.show_fdinfo	= bpf_map_show_fdinfo,
@@ -388,6 +411,8 @@ const struct file_operations bpf_map_fops = {
 	.release	= bpf_map_release,
 	.read		= bpf_dummy_read,
 	.write		= bpf_dummy_write,
+	.mmap		= bpf_map_mmap,
+	.poll		= bpf_map_poll,
 };
 
 int bpf_map_new_fd(struct bpf_map *map, int flags)
