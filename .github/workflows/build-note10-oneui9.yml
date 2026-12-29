@@ -30,6 +30,15 @@ on:
           - d2s
           - d2x
           - d2xks
+      bump:
+        description: 'Semantic version bump (auto inspects commits since last vX.Y.Z tag)'
+        type: choice
+        default: 'auto'
+        options:
+          - auto
+          - patch
+          - mino
+          - majo
 
 permissions:
   contents: write
@@ -40,11 +49,52 @@ concurrency:
 
 jobs:
   prepare:
-    name: Select Note 10 Exynos 9825 targets
+    name: Compute SemVer & select Note 10 targets
     runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
+      version: ${{ steps.semver.outputs.version }}
+      prev_tag: ${{ steps.semver.outputs.prev_tag }}
     steps:
+      - name: Checkout tags & history
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'oneui9' }}
+          fetch-depth: 0
+
+      - name: Compute next Semantic Version (vMAJOR.MINOR.PATCH)
+        id: semve
+        env:
+          BUMP_OVERRIDE: ${{ inputs.bump || 'auto' }}
+        run: |
+          LAST_TAG=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n 1 || true)
+          if [ -z "$LAST_TAG" ]; then
+            NEXT_VER="v1.0.0"
+          else
+            VER="${LAST_TAG#v}"
+            IFS='.' read -r MAJOR MINOR PATCH <<< "$VER"
+            BUMP="$BUMP_OVERRIDE"
+            if [ "$BUMP" = "auto" ]; then
+              LOG=$(git log "${LAST_TAG}..HEAD" --pretty=format:"%s%n%b" 2>/dev/null || true)
+              if echo "$LOG" | grep -qE 'BREAKING CHANGE|^[a-zA-Z0-9_-]+(\([^)]+\))?!:'; then
+                BUMP="major"
+              elif echo "$LOG" | grep -qE '^feat(\([^)]+\))?:'; then
+                BUMP="minor"
+              else
+                BUMP="patch"
+              fi
+            fi
+            case "$BUMP" in
+              major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
+              minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
+              patch) PATCH=$((PATCH + 1)) ;;
+            esac
+            NEXT_VER="v${MAJOR}.${MINOR}.${PATCH}"
+          fi
+          echo "prev_tag=${LAST_TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${NEXT_VER}" >> "$GITHUB_OUTPUT"
+          echo "Previous tag: ${LAST_TAG:-<none>} -> Next SemVer: ${NEXT_VER}"
+
       - name: Build target matrix
         id: set-matrix
         env:
@@ -116,29 +166,25 @@ jobs:
       - name: Prepare artifacts for ${{ matrix.model }}
         env:
           KSU_TAG: ${{ (github.event_name == 'workflow_dispatch' && inputs.ksu == false) && 'NoKSU' || 'KSU' }}
+          SEMVER: ${{ needs.prepare.outputs.version }}
         run: |
           mkdir -p upload release_zips
           OUT="build/out/${{ matrix.out_dir }}"
           cp "${OUT}/boot.img" "${OUT}/dtb.img" "${OUT}/dtbo.img" upload/
           ZIP_FILE=$(find "${OUT}" -maxdepth 1 -name "*.zip" | head -n 1)
           if [ -n "${ZIP_FILE}" ]; then
-            if [ "${{ matrix.model }}" = "d2xks" ]; then
-              NEW_NAME="$(basename "${ZIP_FILE}" | sed 's/_d2x_/_d2xks_/')"
-              cp "${ZIP_FILE}" "upload/${NEW_NAME}"
-              cp "${ZIP_FILE}" "release_zips/${NEW_NAME}"
-            else
-              cp "${ZIP_FILE}" upload/
-              cp "${ZIP_FILE}" release_zips/
-            fi
+            CLEAN_NAME="EternalOne-Kernel-${SEMVER}-oneui9-${{ matrix.model }}-${KSU_TAG}.zip"
+            cp "${ZIP_FILE}" "upload/${CLEAN_NAME}"
+            cp "${ZIP_FILE}" "release_zips/${CLEAN_NAME}"
           fi
           ls -lh upload/
-          echo "### ${{ matrix.model }} — ${{ matrix.device }} (${KSU_TAG})" >> "$GITHUB_STEP_SUMMARY"
+          echo "### ${{ matrix.model }} — ${{ matrix.device }} (${SEMVER}, ${KSU_TAG})" >> "$GITHUB_STEP_SUMMARY"
           ls -lh upload/ | awk 'NR>1 {print "- `" $9 "` (" $5 ")"}' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload ${{ matrix.model }} kernel artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: EternalOne-Kernel-oneui9-${{ matrix.model }}-${{ (github.event_name == 'workflow_dispatch' && inputs.ksu == false) && 'NoKSU' || 'KSU' }}
+          name: EternalOne-Kernel-${{ needs.prepare.outputs.version }}-${{ matrix.model }}-${{ (github.event_name == 'workflow_dispatch' && inputs.ksu == false) && 'NoKSU' || 'KSU' }}
           path: upload/*
           retention-days: 30
 
@@ -150,11 +196,17 @@ jobs:
           retention-days: 1
 
   release:
-    name: Publish GitHub Release
-    needs: build
+    name: Publish Semantic Release (${{ needs.prepare.outputs.version }})
+    needs: [prepare, build]
     if: ${{ github.event_name != 'pull_request' }}
     runs-on: ubuntu-24.04
     steps:
+      - name: Checkout history for changelog
+        uses: actions/checkout@v4
+        with:
+          ref: oneui9
+          fetch-depth: 0
+
       - name: Download compiled flashable zips
         uses: actions/download-artifact@v4
         with:
@@ -162,29 +214,39 @@ jobs:
           merge-multiple: true
           path: release_assets
 
-      - name: Generate release metadata & checksums
+      - name: Generate release notes & SHA-256 checksums
         id: meta
         env:
           KSU_TAG: ${{ (github.event_name == 'workflow_dispatch' && inputs.ksu == false) && 'NoKSU' || 'KSU' }}
+          SEMVER: ${{ needs.prepare.outputs.version }}
+          PREV_TAG: ${{ needs.prepare.outputs.prev_tag }}
         run: |
           SHORT_SHA=$(echo "${GITHUB_SHA}" | cut -c1-12)
           BUILD_DATE=$(date -u +"%Y-%m-%d")
-          TAG="oneui9-r${GITHUB_RUN_NUMBER}-${SHORT_SHA}"
-          TITLE="Eternal One Kernel 9.0 — Note 10 Exynos 9825 (Build #${GITHUB_RUN_NUMBER}, ${KSU_TAG})"
-          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          TITLE="Eternal One Kernel ${SEMVER} — Note 10 Exynos 9825 (One UI 9.0, ${KSU_TAG})"
           echo "title=${TITLE}" >> "$GITHUB_OUTPUT"
+
+          if [ -n "${PREV_TAG}" ]; then
+            CHANGES=$(git log "${PREV_TAG}..HEAD" --pretty=format:"- %s (\`%h\`)" --no-merges)
+          else
+            CHANGES=$(git log -n 15 --pretty=format:"- %s (\`%h\`)" --no-merges)
+          fi
 
           cd release_assets
           sha256sum *.zip > SHA256SUMS.txt
           ls -lh
 
           {
-            echo "## Eternal One Kernel — One UI 9.0 (Android 17)"
+            echo "## Eternal One Kernel ${SEMVER} — One UI 9.0 (Android 17)"
             echo ""
+            echo "- **Version:** \`${SEMVER}\`"
             echo "- **Branch:** \`oneui9\`"
             echo "- **Commit:** \`${SHORT_SHA}\`"
             echo "- **Date:** ${BUILD_DATE} (UTC)"
             echo "- **Root:** ${KSU_TAG} (\`sidex15/KernelSU-Next\` \`legacy-susfs-v2\`)"
+            echo ""
+            echo "### Changes"
+            echo "${CHANGES}"
             echo ""
             echo "### Included Flashable Zips (Exynos 9825 Note 10)"
             for f in *.zip; do
@@ -200,7 +262,7 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.meta.outputs.tag }}
+          tag_name: ${{ needs.prepare.outputs.version }}
           name: ${{ steps.meta.outputs.title }}
           body_path: release_notes.md
           files: release_assets/*
