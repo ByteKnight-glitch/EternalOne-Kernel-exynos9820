@@ -48,7 +48,8 @@ Supported Exynos 9825 Note 10 targets: `d1`, `d1xks`, `d2s`, `d2x`, `d2xks`.
 ## Credits & Attribution
 This kernel is derived from and gratefully credits:
 - **[ExtremeROM / M62-backport](https://github.com/ExtremeXT/M62-backport)** by **@ExtremeXT** and ExtremeROM kernel contributors
-- **[EternityROM / Eternal One](https://github.com/ByteKnight-glitch/EternalOne)** project
+- **[Eternal One](https://github.com/ByteKnight-glitch/EternalOne)** — companion One UI ROM project
+- **EternityROM** — upstream project & contributors
 - **Samsung Open Source** & **OpenELA** (`4.14.356` LTS backports)
 - **[sidex15](https://github.com/sidex15)** (`KernelSU-Next` `legacy-susfs-v2` & Linux 4.14 SuSFS v2.3.0 backport), **[KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)**, and **[simonpunk/susfs4ksu](https://gitlab.com/simonpunk/susfs4ksu)**
 
