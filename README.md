@@ -1,4 +1,4 @@
-<h1 align="center">Eternal One Kernel (Exynos 9820 / 9825)</h1>
+<h1 align="center">Eternal One Kernel (Exynos 9825 (Galaxy Note 10))</h1>
 
 <p align="center">
   <a href="https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/commits/oneui9"><img loading="lazy" src="https://img.shields.io/github/last-commit/ByteKnight-glitch/EternalOne-Kernel-exynos9820/oneui9?style=for-the-badge"/></a>
@@ -6,7 +6,7 @@
   <a href="https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/actions/workflows/build-note10-oneui9.yml"><img loading="lazy" src="https://img.shields.io/github/actions/workflow/status/ByteKnight-glitch/EternalOne-Kernel-exynos9820/build-note10-oneui9.yml?branch=oneui9&style=for-the-badge&label=Build%20Status"/></a>
 </p>
 
-<p align="center">Linux <strong>4.14.356</strong> kernel for <strong>Samsung Exynos 9820 / 9825</strong> devices, tailored for <strong>Eternal One 9.0 (One UI 9.0 / Android 17)</strong>.</p>
+<p align="center">Linux <strong>4.14.356</strong> kernel for <strong>Samsung Exynos 9825 (Galaxy Note 10)</strong> devices, tailored for <strong>Eternal One 9.0 (One UI 9.0 / Android 17)</strong>.</p>
 
 ---
 
@@ -15,8 +15,8 @@
 | :--- | :--- | :--- | :--- |
 | **`oneui9`** *(current)* | One UI 9.0 (Android 17) | **Default** / Stable | Main branch — Android 17 BPF backports + `sidex15/KernelSU-Next` (`legacy-susfs-v2`) + Note 10 CI |
 | [`oneui9-susfs`](https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/tree/oneui9-susfs) | One UI 9.0 (Android 17) | WIP | SuSFS v2 kernel-side integration for Linux 4.14 |
-| [`kernel-upgrade-research`](https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/tree/kernel-upgrade-research) | Experimental | Research | Exploratory work on upgrading Exynos 9820 / 9825 beyond Linux 4.14 (`5.4` / `5.10`) |
-| [`oneui8.5`](https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/tree/oneui8.5) | One UI 8.5 (Android 16) | Legacy / Stable | Previous `Eternal-One-v1` base kernel for Exynos 9820 / 9825 |
+| [`kernel-upgrade-research`](https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/tree/kernel-upgrade-research) | Experimental | Research | Exploratory work on upgrading Exynos 9825 (Galaxy Note 10) beyond Linux 4.14 (`5.4` / `5.10`) |
+| [`oneui8.5`](https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/tree/oneui8.5) | One UI 8.5 (Android 16) | Legacy / Stable | Previous `Eternal-One-v1` base kernel for Exynos 9825 (Galaxy Note 10) |
 
 ## Supported Note 10 (Exynos 9825) Models in CI
 | Codename | Device | Model |
@@ -28,7 +28,7 @@
 | `d2xks` | Galaxy Note 10+ 5G (Korea) | `SM-N976N` |
 
 ## Features (`oneui9` branch)
-- **Base:** Linux `4.14.356` (OpenELA) for Exynos 9820 / 9825
+- **Base:** Linux `4.14.356` (OpenELA) for Exynos 9825 (Galaxy Note 10)
 - **Android 16 / 17 BPF Backports:**
   - `BPF_MAP_TYPE_RINGBUF` (`mmap` & `poll` support for Android 17 Connectivity / Tethering)
   - `sk_lookup` and `bpf_get_netns_cookie` exposure
@@ -45,7 +45,7 @@ git clone --recursive -b oneui9 https://github.com/ByteKnight-glitch/EternalOne-
 cd EternalOne-Kernel-exynos9820
 ./build.sh -m d2s -k y
 ```
-Replace `d2s` with `d1`, `d1xks`, `d2x`, or `d2xks` (or `beyond0lte`/`beyond1lte`/`beyond2lte`/`beyondx` for S10). Output images and flashable zip are generated under `build/out/<model>/`.
+Replace `d2s` with `d1`, `d1xks`, `d2x`, or `d2xks`. Output images and flashable zip are generated under `build/out/<model>/`.
 
 ## Credits & Attribution
 This kernel is derived from and gratefully credits:
