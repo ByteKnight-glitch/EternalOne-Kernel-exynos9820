@@ -2,7 +2,8 @@
 
 <p align="center">
   <a href="https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/commits/oneui9"><img loading="lazy" src="https://img.shields.io/github/last-commit/ByteKnight-glitch/EternalOne-Kernel-exynos9820/oneui9?style=for-the-badge"/></a>
-  <a href="https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/actions/workflows/build-note10-oneui9.yml"><img loading="lazy" src="https://img.shields.io/github/actions/workflow/status/ByteKnight-glitch/EternalOne-Kernel-exynos9820/build-note10-oneui9.yml?branch=oneui9&style=for-the-badge&label=Note%2010%20CI"/></a>
+  <a href="https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/releases/latest"><img loading="lazy" src="https://img.shields.io/github/v/release/ByteKnight-glitch/EternalOne-Kernel-exynos9820?style=for-the-badge&label=Note%2010%20CI%20Latest&color=2979FF"/></a>
+  <a href="https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/actions/workflows/build-note10-oneui9.yml"><img loading="lazy" src="https://img.shields.io/github/actions/workflow/status/ByteKnight-glitch/EternalOne-Kernel-exynos9820/build-note10-oneui9.yml?branch=oneui9&style=for-the-badge&label=Build%20Status"/></a>
 </p>
 
 <p align="center">Linux <strong>4.14.356</strong> kernel for <strong>Samsung Exynos 9820 / 9825</strong> devices, tailored for <strong>Eternal One 9.0 (One UI 9.0 / Android 17)</strong>.</p>
