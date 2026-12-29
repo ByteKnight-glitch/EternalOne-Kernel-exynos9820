@@ -21,6 +21,7 @@ obj-y +=	no-block.o
 endif
 
 obj-$(CONFIG_PROC_FS) += proc_namespace.o
+obj-$(CONFIG_KSU_SUSFS) += susfs.o
 obj-$(CONFIG_PROC_DLOG) += dlog_hook.o
 
 obj-y				+= notify/
