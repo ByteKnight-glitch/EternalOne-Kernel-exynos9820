@@ -30,7 +30,8 @@ Output images (`boot.img`, `dtb.img`, `dtbo.img`) and flashable zip are generate
 ## Credits & Attribution
 This kernel is derived from and gratefully credits:
 - **[ExtremeROM / M62-backport](https://github.com/ExtremeXT/M62-backport)** by **@ExtremeXT** and ExtremeROM kernel contributors
-- **[EternityROM / Eternal One](https://github.com/ByteKnight-glitch/EternalOne)** project
+- **[Eternal One](https://github.com/ByteKnight-glitch/EternalOne)** — companion One UI ROM project
+- **EternityROM** — upstream project & contributors
 - **Samsung Open Source** & **OpenELA** (`4.14.356` LTS backports)
 - **[KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)**
 
