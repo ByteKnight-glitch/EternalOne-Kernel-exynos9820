@@ -1,7 +1,7 @@
 ui_print(" ");
 ui_print("***********************************************");
 ui_print("  Eternal One Kernel - One UI 9.0 + SuSFS v2.3.0");
-ui_print("  Exynos 9820 / 9825 (S10 / Note 10)");
+ui_print("  Exynos 9825 (Galaxy Note 10 series)");
 ui_print("  Based on ExtremeKRNL / EternityROM");
 ui_print("***********************************************");
 ui_print(" ");
