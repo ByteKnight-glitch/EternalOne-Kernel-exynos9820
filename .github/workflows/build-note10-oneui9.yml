@@ -1,0 +1,122 @@
+name: Build Eternal One Kernel (Note 10 Exynos 9825 - One UI 9.0)
+
+on:
+  push:
+    branches:
+      - oneui9
+    paths-ignore:
+      - 'README.md'
+      - '**.md'
+  pull_request:
+    branches:
+      - oneui9
+    paths-ignore:
+      - 'README.md'
+      - '**.md'
+  workflow_dispatch:
+    inputs:
+      ksu:
+        description: 'Include KernelSU-Next (legacy-susfs-v2)'
+        type: boolean
+        default: true
+      model:
+        description: 'Target Exynos 9825 Note 10 model'
+        type: choice
+        default: 'all'
+        options:
+          - all
+          - d1
+          - d1xks
+          - d2s
+          - d2x
+          - d2xks
+
+concurrency:
+  group: kernel-oneui9-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build ${{ matrix.model }} (${{ matrix.device }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - model: d1
+            out_dir: d1
+            device: "Galaxy Note 10 (SM-N970F)"
+          - model: d1xks
+            out_dir: d1xks
+            device: "Galaxy Note 10 5G Korea (SM-N971N)"
+          - model: d2s
+            out_dir: d2s
+            device: "Galaxy Note 10+ (SM-N975F)"
+          - model: d2x
+            out_dir: d2x
+            device: "Galaxy Note 10+ 5G Global (SM-N976B)"
+          - model: d2xks
+            out_dir: d2x
+            device: "Galaxy Note 10+ 5G Korea (SM-N976N)"
+
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.model == 'all' || inputs.model == matrix.model }}
+
+    steps:
+      - name: Checkout kernel & submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          df -h
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison build-essential ccache cpio curl flex git \
+            libelf-dev libncurses-dev libssl-dev patchelf \
+            python3 python-is-python3 unzip wget zip zstd
+
+      - name: Cache Neutron Clang 18 toolchain
+        uses: actions/cache@v4
+        with:
+          path: toolchain/neutron_18
+          key: neutron-clang-18-05012024-ubuntu24
+
+      - name: Build kernel for ${{ matrix.model }}
+        env:
+          KSU_FLAG: ${{ (github.event_name == 'workflow_dispatch' && inputs.ksu == false) && 'n' || 'y' }}
+        run: |
+          chmod +x build.sh toolchain/mkbootimg toolchain/mkdtimg
+          ./build.sh -m "${{ matrix.model }}" -k "${KSU_FLAG}"
+
+      - name: Prepare artifacts for ${{ matrix.model }}
+        env:
+          KSU_TAG: ${{ (github.event_name == 'workflow_dispatch' && inputs.ksu == false) && 'NoKSU' || 'KSU' }}
+        run: |
+          mkdir -p upload
+          OUT="build/out/${{ matrix.out_dir }}"
+          cp "${OUT}/boot.img" "${OUT}/dtb.img" "${OUT}/dtbo.img" upload/
+          ZIP_FILE=$(find "${OUT}" -maxdepth 1 -name "*.zip" | head -n 1)
+          if [ -n "${ZIP_FILE}" ]; then
+            if [ "${{ matrix.model }}" = "d2xks" ]; then
+              NEW_ZIP="upload/$(basename "${ZIP_FILE}" | sed 's/_d2x_/_d2xks_/')"
+              cp "${ZIP_FILE}" "${NEW_ZIP}"
+            else
+              cp "${ZIP_FILE}" upload/
+            fi
+          fi
+          ls -lh upload/
+          echo "### ${{ matrix.model }} — ${{ matrix.device }} (${KSU_TAG})" >> "$GITHUB_STEP_SUMMARY"
+          ls -lh upload/ | awk 'NR>1 {print "- `" $9 "` (" $5 ")"}' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload ${{ matrix.model }} kernel artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: EternalOne-Kernel-oneui9-${{ matrix.model }}-${{ (github.event_name == 'workflow_dispatch' && inputs.ksu == false) && 'NoKSU' || 'KSU' }}
+          path: upload/*
+          retention-days: 30
