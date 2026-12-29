@@ -12,10 +12,10 @@
 ## Branches
 | Branch | Target | Status | Description |
 | :--- | :--- | :--- | :--- |
-| [`main`](https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/tree/main) | One UI 8.5 (Android 16) | Stable | Base `Eternal-One-v1` kernel for Exynos 9820 / 9825 |
-| **`oneui9`** *(current)* | One UI 9.0 (Android 17) | Stable | Android 17 BPF backports + `sidex15/KernelSU-Next` (`legacy-susfs-v2`) + Note 10 CI |
+| **`oneui9`** *(current)* | One UI 9.0 (Android 17) | **Default** / Stable | Main branch — Android 17 BPF backports + `sidex15/KernelSU-Next` (`legacy-susfs-v2`) + Note 10 CI |
 | [`oneui9-susfs`](https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/tree/oneui9-susfs) | One UI 9.0 (Android 17) | WIP | SuSFS v2 kernel-side integration for Linux 4.14 |
 | [`kernel-upgrade-research`](https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/tree/kernel-upgrade-research) | Experimental | Research | Exploratory work on upgrading Exynos 9820 / 9825 beyond Linux 4.14 (`5.4` / `5.10`) |
+| [`main`](https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/tree/main) | One UI 8.5 (Android 16) | Legacy / Stable | Previous `Eternal-One-v1` base kernel for Exynos 9820 / 9825 |
 
 ## Supported Note 10 (Exynos 9825) Models in CI
 | Codename | Device | Model |
