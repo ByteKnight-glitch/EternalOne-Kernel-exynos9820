@@ -31,6 +31,9 @@ on:
           - d2x
           - d2xks
 
+permissions:
+  contents: write
+
 concurrency:
   group: kernel-oneui9-${{ github.ref }}
   cancel-in-progress: true
@@ -109,16 +112,18 @@ jobs:
         env:
           KSU_TAG: ${{ (github.event_name == 'workflow_dispatch' && inputs.ksu == false) && 'NoKSU' || 'KSU' }}
         run: |
-          mkdir -p upload
+          mkdir -p upload release_zips
           OUT="build/out/${{ matrix.out_dir }}"
           cp "${OUT}/boot.img" "${OUT}/dtb.img" "${OUT}/dtbo.img" upload/
           ZIP_FILE=$(find "${OUT}" -maxdepth 1 -name "*.zip" | head -n 1)
           if [ -n "${ZIP_FILE}" ]; then
             if [ "${{ matrix.model }}" = "d2xks" ]; then
-              NEW_ZIP="upload/$(basename "${ZIP_FILE}" | sed 's/_d2x_/_d2xks_/')"
-              cp "${ZIP_FILE}" "${NEW_ZIP}"
+              NEW_NAME="$(basename "${ZIP_FILE}" | sed 's/_d2x_/_d2xks_/')"
+              cp "${ZIP_FILE}" "upload/${NEW_NAME}"
+              cp "${ZIP_FILE}" "release_zips/${NEW_NAME}"
             else
               cp "${ZIP_FILE}" upload/
+              cp "${ZIP_FILE}" release_zips/
             fi
           fi
           ls -lh upload/
@@ -131,3 +136,68 @@ jobs:
           name: EternalOne-Kernel-oneui9-${{ matrix.model }}-${{ (github.event_name == 'workflow_dispatch' && inputs.ksu == false) && 'NoKSU' || 'KSU' }}
           path: upload/*
           retention-days: 30
+
+      - name: Upload ${{ matrix.model }} release zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-zip-${{ matrix.model }}
+          path: release_zips/*.zip
+          retention-days: 1
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: ${{ github.event_name != 'pull_request' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download compiled flashable zips
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-zip-*
+          merge-multiple: true
+          path: release_assets
+
+      - name: Generate release metadata & checksums
+        id: meta
+        env:
+          KSU_TAG: ${{ (github.event_name == 'workflow_dispatch' && inputs.ksu == false) && 'NoKSU' || 'KSU' }}
+        run: |
+          SHORT_SHA=$(echo "${GITHUB_SHA}" | cut -c1-12)
+          BUILD_DATE=$(date -u +"%Y-%m-%d")
+          TAG="oneui9-r${GITHUB_RUN_NUMBER}-${SHORT_SHA}"
+          TITLE="Eternal One Kernel 9.0 — Note 10 Exynos 9825 (Build #${GITHUB_RUN_NUMBER}, ${KSU_TAG})"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "title=${TITLE}" >> "$GITHUB_OUTPUT"
+
+          cd release_assets
+          sha256sum *.zip > SHA256SUMS.txt
+          ls -lh
+
+          {
+            echo "## Eternal One Kernel — One UI 9.0 (Android 17)"
+            echo ""
+            echo "- **Branch:** \`oneui9\`"
+            echo "- **Commit:** \`${SHORT_SHA}\`"
+            echo "- **Date:** ${BUILD_DATE} (UTC)"
+            echo "- **Root:** ${KSU_TAG} (\`sidex15/KernelSU-Next\` \`legacy-susfs-v2\`)"
+            echo ""
+            echo "### Included Flashable Zips (Exynos 9825 Note 10)"
+            for f in *.zip; do
+              echo "- \`${f}\`"
+            done
+            echo ""
+            echo "### SHA-256 Checksums"
+            echo '```'
+            cat SHA256SUMS.txt
+            echo '```'
+          } > ../release_notes.md
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ${{ steps.meta.outputs.title }}
+          body_path: release_notes.md
+          files: release_assets/*
+          make_latest: true
+          target_commitish: oneui9
