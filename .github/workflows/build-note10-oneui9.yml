@@ -36,35 +36,46 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  prepare:
+    name: Select Note 10 Exynos 9825 targets
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - name: Build target matrix
+        id: set-matrix
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SELECTED_MODEL: ${{ inputs.model || 'all' }}
+        run: |
+          ALL_TARGETS='[
+            {"model":"d1","out_dir":"d1","device":"Galaxy Note 10 (SM-N970F)"},
+            {"model":"d1xks","out_dir":"d1xks","device":"Galaxy Note 10 5G Korea (SM-N971N)"},
+            {"model":"d2s","out_dir":"d2s","device":"Galaxy Note 10+ (SM-N975F)"},
+            {"model":"d2x","out_dir":"d2x","device":"Galaxy Note 10+ 5G Global (SM-N976B)"},
+            {"model":"d2xks","out_dir":"d2x","device":"Galaxy Note 10+ 5G Korea (SM-N976N)"}
+          ]'
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$SELECTED_MODEL" != "all" ]; then
+            MATRIX=$(echo "$ALL_TARGETS" | jq -c --arg m "$SELECTED_MODEL" '{include: [.[] | select(.model == $m)]}')
+          else
+            MATRIX=$(echo "$ALL_TARGETS" | jq -c '{include: .}')
+          fi
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+          echo "Selected matrix: $MATRIX"
+
   build:
     name: Build ${{ matrix.model }} (${{ matrix.device }})
+    needs: prepare
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - model: d1
-            out_dir: d1
-            device: "Galaxy Note 10 (SM-N970F)"
-          - model: d1xks
-            out_dir: d1xks
-            device: "Galaxy Note 10 5G Korea (SM-N971N)"
-          - model: d2s
-            out_dir: d2s
-            device: "Galaxy Note 10+ (SM-N975F)"
-          - model: d2x
-            out_dir: d2x
-            device: "Galaxy Note 10+ 5G Global (SM-N976B)"
-          - model: d2xks
-            out_dir: d2x
-            device: "Galaxy Note 10+ 5G Korea (SM-N976N)"
-
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.model == 'all' || inputs.model == matrix.model }}
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
 
     steps:
-      - name: Checkout kernel & submodules
+      - name: Checkout oneui9 kernel & submodules
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'oneui9' }}
           submodules: recursive
           fetch-depth: 1
 
