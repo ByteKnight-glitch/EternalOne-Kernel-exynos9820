@@ -15,7 +15,7 @@
 | :--- | :--- | :--- | :--- |
 | **`oneui9`** *(current)* | One UI 9.0 (Android 17) | **Default** / Stable | Main branch — Android 17 BPF backports + `sidex15/KernelSU-Next` (`legacy-susfs-v2`) + Note 10 CI |
 | [`oneui9-susfs`](https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/tree/oneui9-susfs) | One UI 9.0 (Android 17) | WIP | SuSFS v2 kernel-side integration for Linux 4.14 |
-| [`kernel-upgrade-research`](https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/tree/kernel-upgrade-research) | Experimental | Research | Exploratory work on upgrading Exynos 9825 (Galaxy Note 10) beyond Linux 4.14 (`5.4` / `5.10`) |
+| [`5.10-gki-research`](https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/tree/5.10-gki-research) | One UI 9.0 (Android 17) | **Active / Live Boot** | Live-booting Linux `5.10.276` GKI 2.0 forward-port for Exynos 9825 (`d2s`) — Display, GPU, Touch/DT2W, S-Pen, QBT2000 Fingerprint, USB ADB, BT/BLE, MFC, CPUFreq/Devfreq/Thermal |
 | [`oneui8.5`](https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/tree/oneui8.5) | One UI 8.5 (Android 16) | Legacy / Stable | Previous `Eternal-One-v1` base kernel for Exynos 9825 (Galaxy Note 10) |
 
 ## Supported Note 10 (Exynos 9825) Models in CI
