@@ -49,18 +49,33 @@ struct um_exynos {
 
 
 #ifndef DEFAULT_DELAY_TIME
-#define DEFAULT_DELAY_TIME 10
-#define DEFAULT_NDELAY_TIME 1
+#define DEFAULT_DELAY_TIME		10 /* msec */
+#define DEFAULT_NDELAY_TIME		1
+#define DELAY_TIME_RANGE		10
+#define BOUND_CPU_NUM			0
+
+struct devfreq_notifier_block {
+	struct notifier_block nb;
+	struct devfreq *df;
+};
+
 struct devfreq_simple_interactive_data {
 	bool use_delay_time;
 	int *delay_time;
 	int ndelay_time;
+	unsigned long prev_freq;
+	u64 changed_time;
+	struct timer_list freq_timer;
+	struct timer_list freq_slack_timer;
+	struct task_struct *change_freq_task;
+	int pm_qos_class;
+	int pm_qos_class_max;
+	struct devfreq_notifier_block nb;
+	struct devfreq_notifier_block nb_max;
 	unsigned int *target_load;
 	int ntarget_load;
 	unsigned int hispeed_load;
 	unsigned long hispeed_freq;
-	unsigned int pm_qos_class;
-	unsigned int pm_qos_class_max;
 	struct pm_qos_request *pm_qos_min;
 	struct pm_qos_request *pm_qos_max;
 	int (*governor_freq)(struct devfreq *df, unsigned long *freq);
@@ -90,9 +105,6 @@ struct exynos_devfreq_data {
 	const char				*governor_name;
 	u32					cal_qos_max;
 	void					*governor_data;
-#if IS_ENABLED(CONFIG_DEVFREQ_GOV_SIMPLE_INTERACTIVE)
-	struct devfreq_simple_interactive_data	simple_interactive_data;
-#endif
 	u32					dfs_id;
 	s32					old_idx;
 	s32					new_idx;

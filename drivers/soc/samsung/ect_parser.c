@@ -2201,12 +2201,10 @@ late_initcall_sync(ect_dump_init);
 void __init ect_init(phys_addr_t address, phys_addr_t size)
 {
 	ect_early_vm.phys_addr = address;
-	ect_early_vm.addr = (void *)S5P_VA_ECT;
+	ect_early_vm.addr = NULL;
 	ect_early_vm.size = size;
 
-	vm_area_add_early(&ect_early_vm);
-
-	ect_address = (phys_addr_t)S5P_VA_ECT;
+	ect_address = 0;
 	ect_size = size;
 }
 
@@ -2635,22 +2633,21 @@ void ect_init_map_io(void)
 		return;
 	}
 
-	page_size = ect_early_vm.size / PAGE_SIZE;
-	if (ect_early_vm.size % PAGE_SIZE)
-		page_size++;
-	pages = kzalloc((sizeof(struct page *) * page_size), GFP_KERNEL);
-	page = phys_to_page(ect_early_vm.phys_addr);
+	(void)page_size;
+	(void)i;
+	(void)page;
+	(void)pages;
 
-	for (i = 0; i < page_size; ++i)
-		pages[i] = page++;
-
-	ect_early_vm.addr = phys_to_virt(ect_early_vm.phys_addr);
+	ect_early_vm.addr = memremap(ect_early_vm.phys_addr, ect_early_vm.size, MEMREMAP_WB);
 	if (!ect_early_vm.addr)
-		ect_early_vm.addr = memremap(ect_early_vm.phys_addr, ect_early_vm.size, MEMREMAP_WB);
+		ect_early_vm.addr = phys_to_virt(ect_early_vm.phys_addr);
 	ect_address = (phys_addr_t)ect_early_vm.addr;
 	ret = ect_early_vm.addr ? 0 : -ENOMEM;
 	if (ret) {
 		pr_err("[ECT] : failed to mapping va and pa(%d)\n", ret);
+	} else {
+		pr_info("[ECT] : mapped pa=0x%llx size=0x%lx -> va=%px\n",
+			(unsigned long long)ect_early_vm.phys_addr,
+			ect_early_vm.size, ect_early_vm.addr);
 	}
-	kfree(pages);
 }

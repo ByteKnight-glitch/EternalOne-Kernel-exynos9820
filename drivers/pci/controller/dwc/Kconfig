@@ -84,9 +84,14 @@ config PCIE_DW_PLAT_EP
 
 config PCI_EXYNOS
 	bool "Samsung Exynos PCIe controller"
-	depends on SOC_EXYNOS5440 || COMPILE_TEST
+	depends on ARCH_EXYNOS || COMPILE_TEST
 	depends on PCI_MSI_IRQ_DOMAIN
 	select PCIE_DW_HOST
+
+config EXYNOS_PCIE_IOMMU
+	bool "Enable Exynos PCIe IOMMU"
+	depends on PCI_EXYNOS && IOMMU_SUPPORT
+	default n
 
 config PCI_IMX6
 	bool "Freescale i.MX6/7/8 PCIe controller"

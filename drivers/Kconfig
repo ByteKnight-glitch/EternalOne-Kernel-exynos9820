@@ -240,4 +240,6 @@ source "drivers/battery_v2/Kconfig"
 
 
 
+source "drivers/fingerprint/Kconfig"
+
 endmenu

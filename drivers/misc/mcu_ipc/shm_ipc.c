@@ -17,6 +17,7 @@
 #include <linux/of_platform.h>
 #include <linux/dma-mapping.h>
 #include <linux/slab.h>
+#include <linux/mm.h>
 #include <linux/shm_ipc.h>
 #include <linux/of_reserved_mem.h>
 
@@ -468,13 +469,16 @@ void __iomem *shm_request_region(unsigned long sh_addr, unsigned size)
 	struct page **pages;
 	void *v_addr;
 
-	if (!sh_addr)
+	if (!sh_addr || !size)
 		return NULL;
+
+	if (!pfn_valid(__phys_to_pfn(sh_addr)))
+		return ioremap_wc(sh_addr, size);
 
 	if (size > (num_pages << PAGE_SHIFT))
 		num_pages++;
 
-	pages = kmalloc(sizeof(struct page *) * num_pages, GFP_ATOMIC);
+	pages = kvmalloc(sizeof(struct page *) * num_pages, GFP_KERNEL);
 	if (!pages) {
 		pr_err("%s: pages allocation fail!\n", __func__);
 		return NULL;
@@ -489,7 +493,7 @@ void __iomem *shm_request_region(unsigned long sh_addr, unsigned size)
 	if (v_addr == NULL)
 		pr_err("%s: Failed to vmap pages\n", __func__);
 
-	kfree(pages);
+	kvfree(pages);
 
 	return (void __iomem *)v_addr;
 }

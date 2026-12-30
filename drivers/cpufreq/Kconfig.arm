@@ -346,3 +346,8 @@ config ARM_EXYNOS_ACME
 	depends on CPU_FREQ
 	help
 	  Exynos 9820/9825 ACME CPUFreq driver.
+
+config ARM_EXYNOS_UFC
+	bool "EXYNOS Unified Frequency Control (UFC)"
+	depends on ARM_EXYNOS_ACME
+	default y

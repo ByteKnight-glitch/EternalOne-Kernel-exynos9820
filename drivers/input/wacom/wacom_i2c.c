@@ -1741,6 +1741,40 @@ static void wacom_i2c_input_close(struct input_dev *dev)
 	wacom_sleep_sequence(wac_i2c);
 }
 
+static bool wacom_input_disabled_flag;
+
+static ssize_t wacom_enabled_show(struct device *dev,
+		struct device_attribute *attr, char *buf)
+{
+	return scnprintf(buf, PAGE_SIZE, "%d\n", !wacom_input_disabled_flag);
+}
+
+static ssize_t wacom_enabled_store(struct device *dev,
+		struct device_attribute *attr, const char *buf, size_t size)
+{
+	struct input_dev *input_dev = to_input_dev(dev);
+	bool enable;
+	int ret;
+
+	ret = kstrtobool(buf, &enable);
+	if (ret)
+		return ret;
+
+	if (enable) {
+		if (wacom_input_disabled_flag) {
+			wacom_input_disabled_flag = false;
+			wacom_i2c_input_open(input_dev);
+		}
+	} else {
+		if (!wacom_input_disabled_flag) {
+			wacom_input_disabled_flag = true;
+			wacom_i2c_input_close(input_dev);
+		}
+	}
+	return size;
+}
+static DEVICE_ATTR(enabled, 0644, wacom_enabled_show, wacom_enabled_store);
+
 static void wacom_i2c_set_input_values(struct wacom_i2c *wac_i2c,
 				       struct input_dev *input_dev)
 {
@@ -3062,6 +3096,9 @@ static int wacom_i2c_probe(struct i2c_client *client,
 		goto err_register_input_dev;
 
 	}
+
+	if (device_create_file(&input->dev, &dev_attr_enabled))
+		input_err(true, &client->dev, "failed to create enabled sysfs\n");
 
 	/*Request IRQ */
 	ret = devm_request_threaded_irq(&client->dev, wac_i2c->irq, NULL,

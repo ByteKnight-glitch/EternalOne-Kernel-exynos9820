@@ -120,3 +120,24 @@ config USI_V2
 	default y
 	help
 	  Support Samsung Exynos USI v2 mode configuration (I2C/SPI/UART).
+
+
+config ACPM_DVFS
+	bool "Exynos ACPM DVFS manager"
+	depends on CAL_IF && CMUCAL
+	default y
+
+config CP_PMUCAL
+	bool "Exynos PMU (for CP) Chip Abstraction Layer"
+	depends on CAL_IF
+	default y
+
+config EXYNOS_DVFS_MANAGER
+	bool "Exynos DVFS Manager"
+	depends on ARCH_EXYNOS
+	default y
+
+config ECT_DUMP
+	bool "Exynos ECT Dump sysfs"
+	depends on ECT
+	default y

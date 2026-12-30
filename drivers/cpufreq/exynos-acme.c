@@ -375,9 +375,9 @@ static int __exynos_cpufreq_target(struct cpufreq_policy *policy,
 		goto out;
 
 	if (domain->old != get_freq(domain)) {
-		pr_err("oops, inconsistency between domain->old:%d, real clk:%d\n",
+		pr_warn_ratelimited("exynos-acme: syncing domain->old:%d -> real clk:%d\n",
 			domain->old, get_freq(domain));
-		BUG_ON(1);
+		domain->old = get_freq(domain);
 	}
 
 	/*

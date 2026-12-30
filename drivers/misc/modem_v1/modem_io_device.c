@@ -1412,9 +1412,9 @@ drop:
 
 #if defined(CONFIG_MODEM_IF_LEGACY_QOS) || defined(CONFIG_MODEM_IF_QOS)
 static u16 vnet_select_queue(struct net_device *dev, struct sk_buff *skb,
-		void *accel_priv, select_queue_fallback_t fallback)
+		struct net_device *sb_dev)
 {
-	return (skb && skb->priomark == RAW_HPRIO) ? 1 : 0;
+	return (skb && skb->mark == RAW_HPRIO) ? 1 : 0;
 }
 #endif
 

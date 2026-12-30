@@ -49,6 +49,9 @@
 #include <asm/traps.h>
 #include <asm/efi.h>
 #include <asm/xen/hypervisor.h>
+#ifdef CONFIG_ECT
+#include <soc/samsung/ect_parser.h>
+#endif
 #include <asm/mmu_context.h>
 
 static int num_standard_resources;
@@ -183,6 +186,32 @@ asmlinkage void __init early_fdt_map(u64 dt_phys)
 	early_fdt_ptr = fixmap_remap_fdt(dt_phys, &fdt_size, PAGE_KERNEL);
 }
 
+#if defined(CONFIG_ECT)
+static int __init early_init_dt_scan_ect(unsigned long node, const char *uname,
+		int depth, void *data)
+{
+	int address = 0, size = 0;
+	const __be32 *paddr, *psize;
+
+	if (depth != 1 || strcmp(uname, "ect") != 0)
+		return 0;
+
+	paddr = of_get_flat_dt_prop(node, "parameter_address", &address);
+	if (!paddr)
+		return 0;
+
+	psize = of_get_flat_dt_prop(node, "parameter_size", &size);
+	if (!psize)
+		return -1;
+
+	pr_info("[ECT] Address 0x%x, Size 0x%x\n", be32_to_cpu(*paddr), be32_to_cpu(*psize));
+	memblock_reserve(be32_to_cpu(*paddr), be32_to_cpu(*psize));
+	ect_init(be32_to_cpu(*paddr), be32_to_cpu(*psize));
+
+	return 1;
+}
+#endif
+
 static void __init setup_machine_fdt(phys_addr_t dt_phys)
 {
 	int size;
@@ -212,6 +241,10 @@ static void __init setup_machine_fdt(phys_addr_t dt_phys)
 
 	pr_info("Machine model: %s\n", name);
 	dump_stack_set_arch_desc("%s (DT)", name);
+
+#if defined(CONFIG_ECT)
+	of_scan_flat_dt(early_init_dt_scan_ect, NULL);
+#endif
 }
 
 static void __init request_standard_resources(void)

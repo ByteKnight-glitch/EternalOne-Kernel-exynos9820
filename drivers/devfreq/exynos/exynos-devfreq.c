@@ -1489,7 +1489,7 @@ static int exynos_devfreq_suspend(struct device *dev)
 			return -EINVAL;
 		}
 #endif
-		data->devfreq->str_freq = data->suspend_freq_priv;
+		/* str_freq omitted for GKI KMI */
 		ret = update_devfreq(data->devfreq);
 		if (ret && ret != -EAGAIN) {
 			dev_err(&data->devfreq->dev, "devfreq failed with (%d) error\n", ret);
@@ -1557,7 +1557,7 @@ static int exynos_devfreq_resume(struct device *dev)
 			return -EINVAL;
 		}
 #endif
-		data->devfreq->str_freq = 0;
+		/* str_freq omitted for GKI KMI */
 		ret = update_devfreq(data->devfreq);
 		if (ret && ret != -EAGAIN) {
 			dev_err(&data->devfreq->dev, "devfreq failed with (%d) error\n", ret);

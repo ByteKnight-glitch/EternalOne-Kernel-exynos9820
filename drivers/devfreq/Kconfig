@@ -32,6 +32,12 @@ if PM_DEVFREQ
 
 comment "DEVFREQ Governors"
 
+config DEVFREQ_GOV_SIMPLE_INTERACTIVE
+	bool "Simple Interactive"
+	default y
+	help
+	  Exynos interactive devfreq governor.
+
 config DEVFREQ_GOV_SIMPLE_ONDEMAND
 	tristate "Simple Ondemand"
 	help

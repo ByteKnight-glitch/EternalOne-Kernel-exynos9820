@@ -2,6 +2,7 @@
 #include <linux/kernel.h>
 #include <linux/platform_device.h>
 #include <linux/pm_qos.h>
+#include <soc/samsung/exynos_pm_qos_compat.h>
 #include <linux/slab.h>
 #include <linux/sched/clock.h>
 
@@ -130,7 +131,7 @@ int exynos_acpm_set_volt_margin(unsigned int id, int volt)
 			__func__, id, latency, ret);
 
 	vclk = cmucal_get_node(id);
-	pr_auto(ASL5, "%s: [%s] +margin %d uV\n", __func__, margin_list[vclk->margin_id], volt);
+	pr_info("%s: [%s] +margin %d uV\n", __func__, margin_list[vclk->margin_id], volt);
 
 	return ret;
 }

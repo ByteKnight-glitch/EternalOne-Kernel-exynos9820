@@ -1,150 +1,69 @@
-# How do I submit patches to Android Common Kernels
+<h1 align="center">Eternal One Kernel — Linux 5.10.276 GKI 2.0 (<code>5.10-gki-research</code>)</h1>
 
-1. BEST: Make all of your changes to upstream Linux. If appropriate, backport to the stable releases.
-   These patches will be merged automatically in the corresponding common kernels. If the patch is already
-   in upstream Linux, post a backport of the patch that conforms to the patch requirements below.
-   - Do not send patches upstream that contain only symbol exports. To be considered for upstream Linux,
-additions of `EXPORT_SYMBOL_GPL()` require an in-tree modular driver that uses the symbol -- so include
-the new driver or changes to an existing driver in the same patchset as the export.
-   - When sending patches upstream, the commit message must contain a clear case for why the patch
-is needed and beneficial to the community. Enabling out-of-tree drivers or functionality is not
-not a persuasive case.
+<p align="center">
+  <a href="https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/commits/5.10-gki-research"><img loading="lazy" src="https://img.shields.io/github/last-commit/ByteKnight-glitch/EternalOne-Kernel-exynos9820/5.10-gki-research?style=for-the-badge"/></a>
+  <img loading="lazy" src="https://img.shields.io/badge/Linux-5.10.276%20GKI%202.0-2979FF?style=for-the-badge&logo=linux&logoColor=white"/>
+  <img loading="lazy" src="https://img.shields.io/badge/Target-One%20UI%209.0%20%2F%20Android%2017-success?style=for-the-badge"/>
+</p>
 
-2. LESS GOOD: Develop your patches out-of-tree (from an upstream Linux point-of-view). Unless these are
-   fixing an Android-specific bug, these are very unlikely to be accepted unless they have been
-   coordinated with kernel-team@android.com. If you want to proceed, post a patch that conforms to the
-   patch requirements below.
+<p align="center">Live-booting <strong>Linux 5.10.276 (<code>android12-5.10-lts</code> GKI 2.0)</strong> forward-port for <strong>Samsung Exynos 9825 (Galaxy Note 10+ <code>d2s</code>)</strong>, running <strong>Eternal One 9.0 (One UI 9.0 / Android 17)</strong> on physical hardware.</p>
 
-# Common Kernel patch requirements
+---
 
-- All patches must conform to the Linux kernel coding standards and pass `script/checkpatch.pl`
-- Patches shall not break gki_defconfig or allmodconfig builds for arm, arm64, x86, x86_64 architectures
-(see  https://source.android.com/setup/build/building-kernels)
-- If the patch is not merged from an upstream branch, the subject must be tagged with the type of patch:
-`UPSTREAM:`, `BACKPORT:`, `FROMGIT:`, `FROMLIST:`, or `ANDROID:`.
-- All patches must have a `Change-Id:` tag (see https://gerrit-review.googlesource.com/Documentation/user-changeid.html)
-- If an Android bug has been assigned, there must be a `Bug:` tag.
-- All patches must have a `Signed-off-by:` tag by the author and the submitter
+## Branches
+| Branch | Target | Status | Description |
+| :--- | :--- | :--- | :--- |
+| [`oneui9`](https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/tree/oneui9) | One UI 9.0 (Android 17) | **Default** / Stable | Linux `4.14.356` production kernel — Android 17 BPF backports + `KernelSU-Next` + Note 10 CI |
+| **`5.10-gki-research`** *(current)* | One UI 9.0 (Android 17) | **Active / Live Boot** | Linux `5.10.276` GKI 2.0 forward-port for Exynos 9825 (Galaxy Note 10+ `d2s`) |
+| [`oneui9-susfs`](https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/tree/oneui9-susfs) | One UI 9.0 (Android 17) | WIP | SuSFS v2 kernel-side integration for Linux 4.14 |
+| [`oneui8.5`](https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/tree/oneui8.5) | One UI 8.5 (Android 16) | Legacy / Stable | Previous `Eternal-One-v1` base kernel for Exynos 9825 (Galaxy Note 10) |
 
-Additional requirements are listed below based on patch type
+---
 
-## Requirements for backports from mainline Linux: `UPSTREAM:`, `BACKPORT:`
+## Hardware Bring-Up Status (Physical `SM-N975F` / `d2s`)
 
-- If the patch is a cherry-pick from Linux mainline with no changes at all
-    - tag the patch subject with `UPSTREAM:`.
-    - add upstream commit information with a `(cherry picked from commit ...)` line
-    - Example:
-        - if the upstream commit message is
+| Subsystem | Driver / Stack | Status | Notes |
+| :--- | :--- | :---: | :--- |
+| **Boot / Android 17 / One UI 9.0** | `android12-5.10-lts` (`5.10.276`) | ✅ **Live** | Boots to unlocked One UI 9.0 Home Screen |
+| **Storage & Security (FBE / Keymaster)** | UFS 3.0 + TEEGRIS 3.1 (`tzdev`) | ✅ **Live** | Keymaster 4.0 + FBE `/data` decrypt working |
+| **Display (1440×3040 OLED)** | `dpu20` + `s6e3ha9` + `s2dos05` + `panel_bl` | ✅ **Live** | Full brightness scaling (`×100`), adaptive brightness |
+| **GPU & Graphics** | Mali-G76 (`bv_r38p1`) + ACPM DVFS | ✅ **Live** | `/dev/mali0` + live DVFS/ASV clock scaling |
+| **Touchscreen & DT2W** | `sec_ts` (`y771_d`) + Sponge AOT | ✅ **Live** | Multi-touch + Double-Tap-to-Wake working |
+| **S-Pen** | `wacom_w90xx` (`10-0056`) | ✅ **Live** | Hover & stylus input working |
+| **Ultrasonic Fingerprint** | `QBT2000` (`drivers/fingerprint/`) + TEEGRIS | ✅ **Live** | Verified live unlock (`FW 2.0.2.1008`, `HAL deaths: 0`) |
+| **USB 3.1 / ADB** | `dwc3-exynos` + `phy-exynos-usbdrd` + `max77705` | ✅ **Live** | Stable USB 3.1 ADB (`~45 MB/s`) across unlock |
+| **Battery / Power** | `max77705` + `exynos_adc` | ✅ **Live** | Live battery % & temperature reporting |
+| **Bluetooth & BLE** | `bcm43xx` + `samsung_exynos` UART + `pcal6524` | ✅ **Live** | `State: ON`, `0 crashes`, BLE active (`/dev/ttySAC1`) |
+| **Hardware Video Codec (MFC)** | `exynos/mfc` (`/dev/video6..11`) | ✅ **Live** | All 6 V4L2 decoder/encoder nodes registered |
+| **CPUFreq / Devfreq / Thermal** | `exynos-acme` + `acpm_dvfs` + `fvmap` + `exynos-tmu` | ✅ **Live** | 3 CPU clusters (`schedutil`), 10 devfreq buses, 7 TMU zones |
+| **Exynos UFC (`sdhms`) & SPI Bus** | `exynos-ufc` + `spi-s3c64xx-exynos` | 🧪 **In Testing (`r53`)** | Exposes `/sys/power/cpufreq_table` & 6 SPI buses |
+| **Wi-Fi (`BCM4375`)** | `bcmdhd_101_16` + `pcie-exynos-host-v0` | 🧪 **In Testing (`r53`)** | Exynos 9825 PCIe0 RC ported to 5.10 DWC |
+| **Cellular Modem (`S5000AP`)** | `mcu_ipc` + `shm_ipc` + `modem_v1` | 🧪 **In Testing (`r53`)** | Init order & SRAM `ioremap_wc` + `CP_PKTPROC`/`DIT` fixed |
+| **Audio** | `abox` (`0x1E00000`) + `cs47l93` + `cs35l41` + `d_madera` | 🚧 **WIP (`r54`)** | `abox` & `madera` base bound; `cs35l41` + `d_madera` next |
+| **Camera (Phase 4C)** | `fimc-is2` + CIS sensors | 📋 **Planned** | Next after Audio & `exynos_pm_qos` |
+| **Root (GKI 2.0 LKM + SuSFS)** | `KernelSU-Next` GKI 5.10 LKM + `susfs4ksu` | 📋 **Planned** | KMI preserved for official GKI 5.10 LKM support |
+
+---
+
+## Building Locally
+```bash
+git clone -b 5.10-gki-research https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820.git
+cd EternalOne-Kernel-exynos9820
+make O=out ARCH=arm64 exynos9825_d2s_510_defconfig
+make -j$(nproc) O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 LLVM_IAS=1 Image
 ```
-        important patch from upstream
+See [`RESEARCH_ROADMAP.md`](RESEARCH_ROADMAP.md) for the complete bring-up history, architecture notes, and milestone log.
 
-        This is the detailed description of the important patch
+---
 
-        Signed-off-by: Fred Jones <fred.jones@foo.org>
-```
->- then Joe Smith would upload the patch for the common kernel as
-```
-        UPSTREAM: important patch from upstream
+## Credits & Attribution
+This kernel is derived from and gratefully credits:
+- **Android Common Kernel (`android12-5.10-lts`)** & **Linux Kernel** contributors
+- **[ExtremeROM / M62-backport](https://github.com/ExtremeXT/M62-backport)** by **@ExtremeXT** and ExtremeROM kernel contributors
+- **[Eternal One](https://github.com/ByteKnight-glitch/EternalOne)** — companion One UI ROM project
+- **EternityROM** — upstream project & contributors
+- **Samsung Open Source** (Exynos 9825 driver reference)
+- **[KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)** & **[simonpunk/susfs4ksu](https://gitlab.com/simonpunk/susfs4ksu)**
 
-        This is the detailed description of the important patch
-
-        Signed-off-by: Fred Jones <fred.jones@foo.org>
-
-        Bug: 135791357
-        Change-Id: I4caaaa566ea080fa148c5e768bb1a0b6f7201c01
-        (cherry picked from commit c31e73121f4c1ec41143423ac6ce3ce6dafdcec1)
-        Signed-off-by: Joe Smith <joe.smith@foo.org>
-```
-
-- If the patch requires any changes from the upstream version, tag the patch with `BACKPORT:`
-instead of `UPSTREAM:`.
-    - use the same tags as `UPSTREAM:`
-    - add comments about the changes under the `(cherry picked from commit ...)` line
-    - Example:
-```
-        BACKPORT: important patch from upstream
-
-        This is the detailed description of the important patch
-
-        Signed-off-by: Fred Jones <fred.jones@foo.org>
-
-        Bug: 135791357
-        Change-Id: I4caaaa566ea080fa148c5e768bb1a0b6f7201c01
-        (cherry picked from commit c31e73121f4c1ec41143423ac6ce3ce6dafdcec1)
-        [joe: Resolved minor conflict in drivers/foo/bar.c ]
-        Signed-off-by: Joe Smith <joe.smith@foo.org>
-```
-
-## Requirements for other backports: `FROMGIT:`, `FROMLIST:`,
-
-- If the patch has been merged into an upstream maintainer tree, but has not yet
-been merged into Linux mainline
-    - tag the patch subject with `FROMGIT:`
-    - add info on where the patch came from as `(cherry picked from commit <sha1> <repo> <branch>)`. This
-must be a stable maintainer branch (not rebased, so don't use `linux-next` for example).
-    - if changes were required, use `BACKPORT: FROMGIT:`
-    - Example:
-        - if the commit message in the maintainer tree is
-```
-        important patch from upstream
-
-        This is the detailed description of the important patch
-
-        Signed-off-by: Fred Jones <fred.jones@foo.org>
-```
->- then Joe Smith would upload the patch for the common kernel as
-```
-        FROMGIT: important patch from upstream
-
-        This is the detailed description of the important patch
-
-        Signed-off-by: Fred Jones <fred.jones@foo.org>
-
-        Bug: 135791357
-        (cherry picked from commit 878a2fd9de10b03d11d2f622250285c7e63deace
-         https://git.kernel.org/pub/scm/linux/kernel/git/foo/bar.git test-branch)
-        Change-Id: I4caaaa566ea080fa148c5e768bb1a0b6f7201c01
-        Signed-off-by: Joe Smith <joe.smith@foo.org>
-```
-
-
-- If the patch has been submitted to LKML, but not accepted into any maintainer tree
-    - tag the patch subject with `FROMLIST:`
-    - add a `Link:` tag with a link to the submittal on lore.kernel.org
-    - add a `Bug:` tag with the Android bug (required for patches not accepted into
-a maintainer tree)
-    - if changes were required, use `BACKPORT: FROMLIST:`
-    - Example:
-```
-        FROMLIST: important patch from upstream
-
-        This is the detailed description of the important patch
-
-        Signed-off-by: Fred Jones <fred.jones@foo.org>
-
-        Bug: 135791357
-        Link: https://lore.kernel.org/lkml/20190619171517.GA17557@someone.com/
-        Change-Id: I4caaaa566ea080fa148c5e768bb1a0b6f7201c01
-        Signed-off-by: Joe Smith <joe.smith@foo.org>
-```
-
-## Requirements for Android-specific patches: `ANDROID:`
-
-- If the patch is fixing a bug to Android-specific code
-    - tag the patch subject with `ANDROID:`
-    - add a `Fixes:` tag that cites the patch with the bug
-    - Example:
-```
-        ANDROID: fix android-specific bug in foobar.c
-
-        This is the detailed description of the important fix
-
-        Fixes: 1234abcd2468 ("foobar: add cool feature")
-        Change-Id: I4caaaa566ea080fa148c5e768bb1a0b6f7201c01
-        Signed-off-by: Joe Smith <joe.smith@foo.org>
-```
-
-- If the patch is a new feature
-    - tag the patch subject with `ANDROID:`
-    - add a `Bug:` tag with the Android bug (required for android-specific features)
-
+## License
+Licensed under the **GNU General Public License v2.0 (GPLv2)** in accordance with the Linux kernel and upstream Samsung / ExtremeROM sources.

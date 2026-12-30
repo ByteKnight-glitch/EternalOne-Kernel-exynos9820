@@ -729,7 +729,7 @@ int dit_init(struct platform_device *pdev)
 	spin_lock_init(&dit_dev.lock);
 
 	alloc_size = sizeof(struct packet_descriptor) * MAX_DIT_SKB_NUM;
-	dit_pd = dma_zalloc_coherent(&pdev->dev, alloc_size, &dit_dev.dma, GFP_KERNEL);
+	dit_pd = dma_alloc_coherent(&pdev->dev, alloc_size, &dit_dev.dma, GFP_KERNEL);
 	if (!dit_pd) {
 		mif_err("dma alloc() error\n");
 		goto init_error;

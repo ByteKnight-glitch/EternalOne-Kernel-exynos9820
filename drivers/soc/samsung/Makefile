@@ -21,3 +21,5 @@ obj-$(CONFIG_SOC_EXYNOS9820) += exynos9820-phase2-glue.o
 obj-$(CONFIG_SOC_EXYNOS9820) += exynos9820-earlylog.o
 
 obj-$(CONFIG_USI_V2) += usi_v2.o
+
+obj-$(CONFIG_EXYNOS_DVFS_MANAGER)	+= exynos-dm.o

@@ -120,6 +120,7 @@ EXPORT_SYMBOL(cal_cp_enable_dump_pc_no_pg);
 void __weak cal_cp_disable_dump_pc_no_pg(void) {}
 EXPORT_SYMBOL(cal_cp_disable_dump_pc_no_pg);
 
+#ifndef CONFIG_PCI_EXYNOS
 int __weak exynos_pcie_l1_exit(int ch_num) { return 0; }
 EXPORT_SYMBOL(exynos_pcie_l1_exit);
 void __weak exynos_pcie_pm_suspend(int ch_num) {}
@@ -130,6 +131,7 @@ int __weak exynos_pcie_register_event(void *reg) { return 0; }
 EXPORT_SYMBOL(exynos_pcie_register_event);
 int __weak exynos_pcie_deregister_event(void *reg) { return 0; }
 EXPORT_SYMBOL(exynos_pcie_deregister_event);
+#endif
 
 struct resource dhd_wlan_resources __weak;
 EXPORT_SYMBOL(dhd_wlan_resources);
@@ -144,3 +146,8 @@ int exynos_pm_register_notifier(struct notifier_block *nb)
 	return 0;
 }
 EXPORT_SYMBOL_GPL(exynos_pm_register_notifier);
+
+int __weak exynos_pm_unregister_notifier(struct notifier_block *nb) { return 0; }
+EXPORT_SYMBOL_GPL(exynos_pm_unregister_notifier);
+int __weak exynos_cpuhp_request(char *name, struct cpumask mask, int type) { return 0; }
+EXPORT_SYMBOL_GPL(exynos_cpuhp_request);

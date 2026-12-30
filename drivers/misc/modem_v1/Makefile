@@ -47,4 +47,5 @@ obj-y += modem_argos_notifier.o
 endif
 endif
 
-obj-$(CONFIG_KLAT) += modem_klat.occflags-y += -Wno-vla-extension -Wno-unused-variable -Wno-unused-function -Wno-sometimes-uninitialized -Wno-strict-prototypes
+obj-$(CONFIG_KLAT) += modem_klat.o
+ccflags-y += -Wno-vla-extension -Wno-unused-variable -Wno-unused-function -Wno-sometimes-uninitialized -Wno-strict-prototypes

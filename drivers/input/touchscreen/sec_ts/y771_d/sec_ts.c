@@ -25,6 +25,41 @@ static void sec_ts_print_info_work(struct work_struct *work);
 #ifdef USE_OPEN_CLOSE
 static int sec_ts_input_open(struct input_dev *dev);
 static void sec_ts_input_close(struct input_dev *dev);
+
+static ssize_t sec_ts_enabled_show(struct device *dev,
+		struct device_attribute *attr, char *buf)
+{
+	struct input_dev *input_dev = to_input_dev(dev);
+	struct sec_ts_data *ts = input_get_drvdata(input_dev);
+	return scnprintf(buf, PAGE_SIZE, "%d\n", !ts->input_disabled);
+}
+
+static ssize_t sec_ts_enabled_store(struct device *dev,
+		struct device_attribute *attr, const char *buf, size_t size)
+{
+	struct input_dev *input_dev = to_input_dev(dev);
+	struct sec_ts_data *ts = input_get_drvdata(input_dev);
+	bool enable;
+	int ret;
+
+	ret = kstrtobool(buf, &enable);
+	if (ret)
+		return ret;
+
+	if (enable) {
+		if (ts->input_disabled) {
+			ts->input_disabled = false;
+			sec_ts_input_open(input_dev);
+		}
+	} else {
+		if (!ts->input_disabled) {
+			ts->input_disabled = true;
+			sec_ts_input_close(input_dev);
+		}
+	}
+	return size;
+}
+static DEVICE_ATTR(enabled, 0644, sec_ts_enabled_show, sec_ts_enabled_store);
 #endif
 
 int sec_ts_read_information(struct sec_ts_data *ts);
@@ -2813,6 +2848,10 @@ static int sec_ts_probe(struct i2c_client *client, const struct i2c_device_id *i
 		input_err(true, &ts->client->dev, "%s: Unable to register %s input device\n", __func__, ts->input_dev->name);
 		goto err_input_register_device;
 	}
+#ifdef USE_OPEN_CLOSE
+	if (device_create_file(&ts->input_dev->dev, &dev_attr_enabled))
+		input_err(true, &ts->client->dev, "%s: Failed to create enabled sysfs\n", __func__);
+#endif
 
 	if (ts->plat_data->support_dex) {
 		ret = input_register_device(ts->input_dev_pad);

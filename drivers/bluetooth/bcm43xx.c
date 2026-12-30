@@ -46,8 +46,7 @@
 #define STATUS_IDLE	1
 #define STATUS_BUSY	0
 
-typedef void (*s3c_wake_peer_t)(struct uart_port *port);
-s3c_wake_peer_t s3c2410_serial_wake_peer[CONFIG_SERIAL_SAMSUNG_UARTS] __weak;
+/* s3c_wake_peer_t & s3c2410_serial_wake_peer declared in <linux/serial_s3c.h> */
 
 static struct rfkill *bt_rfkill;
 #ifdef BT_LPM_ENABLE
