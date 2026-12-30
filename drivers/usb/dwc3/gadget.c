@@ -2569,6 +2569,9 @@ static int dwc3_gadget_run_stop(struct dwc3 *dwc, int is_on, int suspend)
 		dwc3_writel(dwc->regs, DWC3_GUSB2PHYCFG(0), reg);
 	}
 
+	pr_info("usb: dwc3_gadget_run_stop is_on=%d timeout=%u dsts=0x%x dctl=0x%x\n",
+		is_on, timeout, dwc3_readl(dwc->regs, DWC3_DSTS),
+		dwc3_readl(dwc->regs, DWC3_DCTL));
 	if (!timeout)
 		return -ETIMEDOUT;
 
@@ -2673,6 +2676,8 @@ static int dwc3_gadget_pullup(struct usb_gadget *g, int is_on)
 	 * the run stop sequence, so avoid duplicate operations here.
 	 */
 	ret = pm_runtime_get_sync(dwc->dev);
+	pr_info("usb: dwc3_gadget_pullup is_on=%d rpm=%d pullups=%d\n",
+		is_on, ret, dwc->pullups_connected);
 	if (!ret || ret < 0) {
 		pm_runtime_put(dwc->dev);
 		if (ret < 0)
@@ -2696,6 +2701,7 @@ static int dwc3_gadget_pullup(struct usb_gadget *g, int is_on)
 		 * device-initiated disconnect requires a core soft reset
 		 * (DCTL.CSftRst) before enabling the run/stop bit.
 		 */
+		dwc3_enable_susphy(dwc, false);
 		ret = dwc3_core_soft_reset(dwc);
 		if (ret)
 			goto done;
@@ -3928,6 +3934,7 @@ static void dwc3_gadget_disconnect_interrupt(struct dwc3 *dwc)
 static void dwc3_gadget_reset_interrupt(struct dwc3 *dwc)
 {
 	u32			reg;
+	pr_info("usb: dwc3_gadget_reset_interrupt\n");
 
 	/*
 	 * Ideally, dwc3_reset_gadget() would trigger the function
@@ -4013,6 +4020,7 @@ static void dwc3_gadget_conndone_interrupt(struct dwc3 *dwc)
 
 	reg = dwc3_readl(dwc->regs, DWC3_DSTS);
 	speed = reg & DWC3_DSTS_CONNECTSPD;
+	pr_info("usb: dwc3_gadget_conndone_interrupt speed=%u dsts=0x%x\n", speed, reg);
 	dwc->speed = speed;
 
 	if (DWC3_IP_IS(DWC32))

@@ -103,3 +103,16 @@ config PHY_EXYNOS5250_SATA
 	  Exynos5250 based SoCs.This SerDes/Phy supports SATA 1.5 Gb/s,
 	  SATA 3.0 Gb/s, SATA 6.0 Gb/s speeds. It supports one SATA host
 	  port to accept one SATA device.
+
+config PHY_EXYNOS_USBDRD_9820
+	bool "Samsung Exynos 9820/9825 USBDRD PHY driver"
+	depends on SOC_EXYNOS9820
+	select GENERIC_PHY
+	default y
+
+config PHY_EXYNOS_MIPI
+	bool "Samsung Exynos9820/9825 MIPI D-PHY / C-PHY driver"
+	select GENERIC_PHY
+	default y
+	help
+	  Support Samsung Exynos MIPI D-PHY (m4s0 / m4s4_top) for DSIM and CSIS.

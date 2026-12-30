@@ -2171,3 +2171,21 @@ config MFD_INTEL_M10_BMC
 
 endmenu
 endif
+
+config MFD_S2MPS19
+	bool "Samsung S2MPS19 PMIC"
+	depends on EXYNOS_ACPM_MFD
+	help
+	  Samsung S2MPS19 PMIC MFD driver for Exynos 9820/9825.
+
+config MFD_S2MPS20
+	bool "Samsung S2MPS20 PMIC"
+	depends on EXYNOS_ACPM_MFD
+	help
+	  Samsung S2MPS20 PMIC MFD driver for Exynos 9820/9825.
+
+config MFD_MAX77705
+	bool "Maxim MAX77705 PMIC"
+	depends on I2C=y
+	help
+	  Maxim MAX77705 MFD driver for Note 10+ (d2s).

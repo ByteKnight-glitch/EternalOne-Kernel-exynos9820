@@ -40,3 +40,4 @@
 #define GPIO_PULL_DOWN 32
 
 #endif
+#define GPIO_SLEEP_MAY_LOOSE_VALUE 16

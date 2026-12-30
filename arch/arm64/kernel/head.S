@@ -104,6 +104,22 @@ pe_header:
 	 */
 SYM_CODE_START(primary_entry)
 	bl	preserve_boot_args
+#ifdef CONFIG_SOC_EXYNOS9820
+	/* Bare-metal bring-up breadcrumb -> DSS_LOG_KERNEL_ADDR (0xFD910000) */
+	movz	x9, #0x0000
+	movk	x9, #0xfda1, lsl #16
+	movz	x10, #0x3135			// "51"
+	movk	x10, #0x5f30, lsl #16		// "0_"
+	movk	x10, #0x4548, lsl #32		// "HE"
+	movk	x10, #0x4441, lsl #48		// "AD"
+	str	x10, [x9]
+	movz	x10, #0x4f5f			// "_O"
+	movk	x10, #0x214b, lsl #16		// "K!"
+	movk	x10, #0x0a0a, lsl #32		// "\n\n"
+	str	x10, [x9, #8]
+	dc	civac, x9
+	dsb	sy
+#endif
 	bl	init_kernel_el			// w0=cpu_boot_mode
 	adrp	x23, __PHYS_OFFSET
 	and	x23, x23, MIN_KIMG_ALIGN - 1	// KASLR offset, defaults to 0
@@ -854,6 +870,9 @@ SYM_FUNC_START_LOCAL(__primary_switch)
 	bl	__create_page_tables		// recreate kernel mapping
 
 	tlbi	vmalle1				// Remove any stale TLB entries
+#ifdef CONFIG_SOC_EXYNOS9820
+	tlbi	vaale1is, xzr
+#endif
 	dsb	nsh
 	isb
 

@@ -1336,3 +1336,8 @@ config TOUCHSCREEN_ZINITIX
 	  module will be called zinitix.
 
 endif
+
+config TOUCHSCREEN_SEC_TS_Y771_D
+	bool "Samsung Y771_D Touchscreen (Note 10+ d2s)"
+	depends on I2C && SOC_EXYNOS9820
+	default y

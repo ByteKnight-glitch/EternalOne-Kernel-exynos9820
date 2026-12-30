@@ -1529,3 +1529,10 @@ endif # SCSI_LOWLEVEL
 source "drivers/scsi/device_handler/Kconfig"
 
 endmenu
+
+config UFS_SRPMB
+	bool "Exynos UFS Secure RPMB for TEEGRIS"
+	depends on SCSI_UFSHCD && TZDEV
+	default y
+	help
+	  Support Samsung Exynos UFS Secure RPMB service for TEEGRIS.

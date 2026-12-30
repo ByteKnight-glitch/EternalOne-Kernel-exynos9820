@@ -146,3 +146,9 @@ config ARM_RK3399_DMC_DEVFREQ
 source "drivers/devfreq/event/Kconfig"
 
 endif # PM_DEVFREQ
+
+config ARM_EXYNOS_DEVFREQ
+	bool "Samsung Exynos 9820/9825 DEVFREQ driver"
+	depends on PM_DEVFREQ
+	help
+	  Exynos 9820/9825 DEVFREQ driver.

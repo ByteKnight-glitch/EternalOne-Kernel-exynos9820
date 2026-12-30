@@ -627,6 +627,12 @@ static int __init populate_rootfs(void)
 	if (!initrd_start || IS_ENABLED(CONFIG_INITRAMFS_FORCE))
 		goto done;
 
+	{
+		const unsigned char *b = (const unsigned char *)initrd_start;
+		pr_emerg("510_INITRD: start=%px size=%lu bytes=%02x %02x %02x %02x %02x %02x %02x %02x\n",
+			 b, initrd_end - initrd_start,
+			 b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
+	}
 	if (IS_ENABLED(CONFIG_BLK_DEV_RAM))
 		printk(KERN_INFO "Trying to unpack rootfs image as initramfs...\n");
 	else

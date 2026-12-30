@@ -267,3 +267,7 @@ obj-$(CONFIG_MFD_KHADAS_MCU) 	+= khadas-mcu.o
 obj-$(CONFIG_SGI_MFD_IOC3)	+= ioc3.o
 obj-$(CONFIG_MFD_SIMPLE_MFD_I2C)	+= simple-mfd-i2c.o
 obj-$(CONFIG_MFD_INTEL_M10_BMC)   += intel-m10-bmc.o
+obj-$(CONFIG_MFD_S2MPS19)	+= s2mps19_core.o s2mps19_irq.o
+obj-$(CONFIG_MFD_S2MPS20)	+= s2mps20_core.o s2mps20_irq.o
+obj-$(CONFIG_MFD_MAX77705)	+= max77705.o max77705-irq.o
+CFLAGS_max77705.o += -Wno-unused-variable

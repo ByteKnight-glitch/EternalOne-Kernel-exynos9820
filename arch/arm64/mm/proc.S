@@ -187,6 +187,9 @@ SYM_FUNC_END(cpu_do_resume)
 	msr	ttbr1_el1, \tmp2
 	isb
 	tlbi	vmalle1
+#ifdef CONFIG_SOC_EXYNOS9820
+	tlbi	vaale1is, xzr
+#endif
 	dsb	nsh
 	isb
 .endm
@@ -414,6 +417,9 @@ SYM_FUNC_END(idmap_kpti_install_ng_mappings)
 	.pushsection ".idmap.text", "awx"
 SYM_FUNC_START(__cpu_setup)
 	tlbi	vmalle1				// Invalidate local TLB
+#ifdef CONFIG_SOC_EXYNOS9820
+	tlbi	vaale1is, xzr
+#endif
 	dsb	nsh
 
 	mov	x1, #3 << 20

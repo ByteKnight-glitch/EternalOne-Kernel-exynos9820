@@ -1,3 +1,4 @@
+#include "ufs-cal-9820.h"
 /* SPDX-License-Identifier: GPL-2.0-only */
 /*
  * UFS Host Controller driver for Exynos specific extensions
@@ -190,6 +191,9 @@ struct exynos_ufs {
 	void __iomem *reg_hci;
 	void __iomem *reg_unipro;
 	void __iomem *reg_ufsp;
+	void __iomem *reg_pma;
+	struct ufs_cal_param *cal_param;
+	struct uic_pwr_mode req_pmd_parm;
 	struct clk *clk_hci_core;
 	struct clk *clk_unipro_main;
 	struct clk *clk_apb;
@@ -234,6 +238,7 @@ static inline u32 name##_readl(struct exynos_ufs *ufs, u32 reg)		  \
 EXYNOS_UFS_MMIO_FUNC(hci);
 EXYNOS_UFS_MMIO_FUNC(unipro);
 EXYNOS_UFS_MMIO_FUNC(ufsp);
+EXYNOS_UFS_MMIO_FUNC(pma);
 #undef EXYNOS_UFS_MMIO_FUNC
 
 long exynos_ufs_calc_time_cntr(struct exynos_ufs *, long);

@@ -1198,7 +1198,8 @@ __power_supply_register(struct device *parent,
 		pr_warn("%s: Expected proper parent device for '%s'\n",
 			__func__, desc->name);
 
-	if (!desc || !desc->name || !desc->properties || !desc->num_properties)
+	/* Allow num_properties == 0 for Samsung battery_v2 helper supplies */
+	if (!desc || !desc->name || (desc->num_properties && !desc->properties))
 		return ERR_PTR(-EINVAL);
 
 	for (i = 0; i < desc->num_properties; ++i) {

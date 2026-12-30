@@ -12,3 +12,12 @@ obj-$(CONFIG_EXYNOS_REGULATOR_COUPLER) += exynos-regulator-coupler.o
 
 obj-$(CONFIG_SAMSUNG_PM_CHECK)	+= s3c-pm-check.o
 obj-$(CONFIG_SAMSUNG_PM_DEBUG)	+= s3c-pm-debug.o
+obj-$(CONFIG_CAL_IF) += cal-if/
+obj-$(CONFIG_SOC_EXYNOS9820) += exynos9820-pmu-smc.o
+obj-$(CONFIG_SOC_EXYNOS9820) += ect_parser.o
+obj-$(CONFIG_SOC_EXYNOS9820) += sec_class.o
+obj-$(CONFIG_EXYNOS_ACPM) += acpm/
+obj-$(CONFIG_SOC_EXYNOS9820) += exynos9820-phase2-glue.o
+obj-$(CONFIG_SOC_EXYNOS9820) += exynos9820-earlylog.o
+
+obj-$(CONFIG_USI_V2) += usi_v2.o

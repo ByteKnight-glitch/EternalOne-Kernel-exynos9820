@@ -717,6 +717,9 @@ USER(\label, ic	ivau, \tmp2)			// invalidate I line PoU
 	 * been dynamically patched at the PoU.
 	 */
 	ic	iallu
+#ifdef CONFIG_SOC_EXYNOS9820
+	tlbi	vaale1is, xzr
+#endif
 	dsb	nsh
 	isb
 .endm

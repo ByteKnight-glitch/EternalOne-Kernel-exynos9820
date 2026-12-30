@@ -134,6 +134,7 @@ EXPORT_SYMBOL(system_state);
 #define MAX_INIT_ENVS CONFIG_INIT_ENV_ARG_LIMIT
 
 extern void time_init(void);
+extern void __init exynos_earlylog_mark(const char *tag);
 /* Default late time init is NULL. archs can override this later. */
 void (*__initdata late_time_init)(void);
 
@@ -837,6 +838,7 @@ asmlinkage __visible void __init __no_sanitize_address start_kernel(void)
 	pr_notice("%s", linux_banner);
 	early_security_init();
 	setup_arch(&command_line);
+	exynos_earlylog_mark("1:SETUP_ARCH\n");
 	setup_boot_config(command_line);
 	setup_command_line(command_line);
 	setup_nr_cpu_ids();
@@ -914,6 +916,7 @@ asmlinkage __visible void __init __no_sanitize_address start_kernel(void)
 	/* init some links before init_ISA_irqs() */
 	early_irq_init();
 	init_IRQ();
+	exynos_earlylog_mark("2:INIT_IRQ\n");
 	tick_init();
 	rcu_init_nohz();
 	init_timers();
@@ -922,6 +925,7 @@ asmlinkage __visible void __init __no_sanitize_address start_kernel(void)
 	timekeeping_init();
 	kfence_init();
 	time_init();
+	exynos_earlylog_mark("3:TIME_INIT\n");
 
 	/*
 	 * For best initial stack canary entropy, prepare it after:
@@ -949,6 +953,7 @@ asmlinkage __visible void __init __no_sanitize_address start_kernel(void)
 	 * this. But we do want output early, in case something goes wrong.
 	 */
 	console_init();
+	exynos_earlylog_mark("4:CONSOLE_INIT\n");
 	if (panic_later)
 		panic("Too many boot %s vars at `%s'", panic_later,
 		      panic_param);
@@ -1013,6 +1018,7 @@ asmlinkage __visible void __init __no_sanitize_address start_kernel(void)
 	kcsan_init();
 
 	/* Do the rest non-__init'ed, we're now alive */
+	exynos_earlylog_mark("5:REST_INIT\n");
 	arch_call_rest_init();
 
 	prevent_tail_call_optimization();
@@ -1471,9 +1477,11 @@ static noinline void __init kernel_init_freeable(void)
 	init_mm_internals();
 
 	rcu_init_tasks_generic();
+	pr_emerg("510_KINIT: pre_smp\n");
 	do_pre_smp_initcalls();
 	lockup_detector_init();
 
+	pr_emerg("510_KINIT: smp_init\n");
 	smp_init();
 	sched_init_smp();
 
@@ -1482,6 +1490,7 @@ static noinline void __init kernel_init_freeable(void)
 	/* Initialize page ext after all struct pages are initialized. */
 	page_ext_init();
 
+	pr_emerg("510_KINIT: do_basic_setup\n");
 	do_basic_setup();
 
 	kunit_run_all_tests();

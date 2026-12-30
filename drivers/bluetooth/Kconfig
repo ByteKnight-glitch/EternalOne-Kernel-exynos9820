@@ -426,3 +426,9 @@ config BT_HCIRSI
 	  kernel or say M to compile as a module.
 
 endmenu
+
+config BT_BCM43XX
+	bool "Samsung Broadcom BCM43xx Bluetooth RFKill/LPM driver"
+	depends on BT
+	help
+	  Broadcom BCM43xx Bluetooth driver for Exynos 9820/9825.

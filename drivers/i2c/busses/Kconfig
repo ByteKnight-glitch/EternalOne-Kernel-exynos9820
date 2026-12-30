@@ -1421,3 +1421,10 @@ config I2C_FSI
 	  called as i2c-fsi.
 
 endmenu
+
+config EXYNOS_SPEEDY
+	bool "Exynos SPEEDY (ACPM MFD) bus driver"
+	depends on I2C
+	default y
+	help
+	  Support Samsung Exynos SPEEDY bus for S2MPS19/S2MPS20 PMICs.

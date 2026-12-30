@@ -16,6 +16,9 @@
 #include <linux/of.h>
 #include <linux/of_platform.h>
 #include <linux/regulator/consumer.h>
+#if IS_ENABLED(CONFIG_EXYNOS_PMU)
+#include <soc/samsung/exynos-cpupm.h>
+#endif
 
 #define DWC3_EXYNOS_MAX_CLOCKS	4
 
@@ -112,6 +115,15 @@ static int dwc3_exynos_probe(struct platform_device *pdev)
 		goto populate_err;
 	}
 
+#if IS_ENABLED(CONFIG_EXYNOS_PMU)
+	{
+		int idle_ip = exynos_get_idle_ip_index(dev_name(dev));
+		if (idle_ip >= 0) {
+			exynos_update_ip_idle_status(idle_ip, 0);
+			dev_info(dev, "exynos-dwc3: marked idle_ip=%d active\n", idle_ip);
+		}
+	}
+#endif
 	return 0;
 
 populate_err:
@@ -165,6 +177,12 @@ static const struct dwc3_exynos_driverdata exynos7_drvdata = {
 	.suspend_clk_idx = 1,
 };
 
+static const struct dwc3_exynos_driverdata exynos9820_drvdata = {
+	.clk_names = { "aclk", "sclk" },
+	.num_clks = 2,
+	.suspend_clk_idx = 1,
+};
+
 static const struct of_device_id exynos_dwc3_match[] = {
 	{
 		.compatible = "samsung,exynos5250-dwusb3",
@@ -172,6 +190,9 @@ static const struct of_device_id exynos_dwc3_match[] = {
 	}, {
 		.compatible = "samsung,exynos5433-dwusb3",
 		.data = &exynos5433_drvdata,
+	}, {
+		.compatible = "samsung,exynos-dwusb",
+		.data = &exynos9820_drvdata,
 	}, {
 		.compatible = "samsung,exynos7-dwusb3",
 		.data = &exynos7_drvdata,

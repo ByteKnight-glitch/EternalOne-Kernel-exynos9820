@@ -690,7 +690,8 @@ static int i2c_check_addr_validity(unsigned int addr, unsigned short flags)
 			return -EINVAL;
 	} else {
 		/* 7-bit address, reject the general call address */
-		if (addr == 0x00 || addr > 0x7f)
+		/* Allow 0x00 for Samsung Exynos SPEEDY PMICs (s2mps19mfd@00, s2mps20mfd@00) */
+		if (addr > 0x7f)
 			return -EINVAL;
 	}
 	return 0;

@@ -147,4 +147,12 @@ enum {
 #define MIPI_DCS_PIXEL_FMT_8BIT		2
 #define MIPI_DCS_PIXEL_FMT_3BIT		1
 
+
+#ifndef MIPI_DSI_DSC_PRA
+#define MIPI_DSI_DSC_PRA 0x07
+#endif
+#ifndef MIPI_DSI_DSC_PPS
+#define MIPI_DSI_DSC_PPS 0x0a
+#endif
+
 #endif

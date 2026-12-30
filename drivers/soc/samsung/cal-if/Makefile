@@ -1,0 +1,4 @@
+obj-$(CONFIG_CAL_IF)        += cal-if.o
+obj-$(CONFIG_CMUCAL)        += cmucal.o ra.o vclk.o pll_spec.o
+obj-$(CONFIG_PMUCAL)        += pmucal_system.o pmucal_local.o pmucal_cpu.o pmucal_rae.o
+obj-$(CONFIG_SOC_EXYNOS9820)+= exynos9820/cal_data.o

@@ -17,6 +17,9 @@
 #include <linux/blk-pm.h>
 #include <linux/blkdev.h>
 #include "ufshcd.h"
+#ifdef CONFIG_UFS_SRPMB
+#include "../scsi_srpmb.h"
+#endif
 #include "ufshcd-add-info.h"
 #include "ufs_quirks.h"
 #include "unipro.h"
@@ -7396,6 +7399,10 @@ static int ufshcd_scsi_add_wlus(struct ufs_hba *hba)
 		goto remove_sdev_ufs_device;
 	}
 	scsi_device_put(hba->sdev_rpmb);
+#ifdef CONFIG_UFS_SRPMB
+	dev_info(hba->dev, "ufs: registering sdev_rpmb with scsi_srpmb\n");
+	init_wsm(&hba->sdev_rpmb->sdev_gendev);
+#endif
 
 	sdev_boot = __scsi_add_device(hba->host, 0, 0,
 		ufshcd_upiu_wlun_to_scsi_wlun(UFS_UPIU_BOOT_WLUN), NULL);

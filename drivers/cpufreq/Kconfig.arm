@@ -340,3 +340,9 @@ config ARM_PXA2xx_CPUFREQ
 	  This add the CPUFreq driver support for Intel PXA2xx SOCs.
 
 	  If in doubt, say N.
+
+config ARM_EXYNOS_ACME
+	bool "Samsung Exynos 9820/9825 ACME CPUFreq driver"
+	depends on CPU_FREQ
+	help
+	  Exynos 9820/9825 ACME CPUFreq driver.

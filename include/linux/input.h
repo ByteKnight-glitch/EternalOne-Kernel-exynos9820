@@ -578,4 +578,50 @@ int input_ff_flush(struct input_dev *dev, struct file *file);
 int input_ff_create_memless(struct input_dev *dev, void *data,
 		int (*play_effect)(struct input_dev *, void *, struct ff_effect *));
 
+
+#ifndef SECLOG
+#define SECLOG "[sec_input]"
+#define input_dbg(mode, dev, fmt, ...) \
+	dev_dbg(dev, SECLOG fmt, ## __VA_ARGS__)
+#define input_info(mode, dev, fmt, ...) \
+	dev_info(dev, SECLOG fmt, ## __VA_ARGS__)
+#define input_err(mode, dev, fmt, ...) \
+	dev_err(dev, SECLOG fmt, ## __VA_ARGS__)
+#define input_raw_info(mode, dev, fmt, ...) \
+	input_info(mode, dev, fmt, ## __VA_ARGS__)
+#endif
+
+
+#ifndef KEY_BLACK_UI_GESTURE
+#define KEY_BLACK_UI_GESTURE	0x1c7
+#endif
+#ifndef ABS_MT_CUSTOM
+#define ABS_MT_CUSTOM		0x3e
+#endif
+#ifndef INPUT_FEATURE_ENABLE_SETTINGS_AOT
+#define INPUT_FEATURE_ENABLE_SETTINGS_AOT		(1 << 0)
+#define INPUT_FEATURE_ENABLE_PRESSURE			(1 << 1)
+#define INPUT_FEATURE_ENABLE_SYNC_RR120			(1 << 2)
+#define INPUT_FEATURE_SUPPORT_OPEN_SHORT_TEST		(1 << 8)
+#define INPUT_FEATURE_SUPPORT_MIS_CALIBRATION_TEST	(1 << 9)
+#define input_raw_data_clear() do {} while (0)
+#endif
+
+
+#ifndef KEY_WAKEUP_UNLOCK
+#define KEY_WAKEUP_UNLOCK	253
+#endif
+#ifndef KEY_INT_CANCEL
+#define KEY_INT_CANCEL		0x2be
+#endif
+#ifndef SW_PEN_INSERT
+#define SW_PEN_INSERT		0x13
+#endif
+#ifndef input_log_fix
+#define input_log_fix() do {} while (0)
+#endif
+#ifndef sec_debug_tsp_command_history
+#define sec_debug_tsp_command_history(buf) do {} while (0)
+#endif
+
 #endif

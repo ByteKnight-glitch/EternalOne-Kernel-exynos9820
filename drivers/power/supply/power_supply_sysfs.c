@@ -428,6 +428,9 @@ static int add_prop_uevent(struct device *dev, struct kobj_uevent_env *env,
 	struct device_attribute *dev_attr;
 	char *line;
 
+	if ((unsigned int)prop >= ARRAY_SIZE(power_supply_attrs))
+		return 0;
+
 	pwr_attr = &power_supply_attrs[prop];
 	dev_attr = &pwr_attr->dev_attr;
 

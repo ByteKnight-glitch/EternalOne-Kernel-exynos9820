@@ -16,4 +16,13 @@ source "drivers/net/wireless/broadcom/b43/Kconfig"
 source "drivers/net/wireless/broadcom/b43legacy/Kconfig"
 source "drivers/net/wireless/broadcom/brcm80211/Kconfig"
 
+
+config BROADCOM_WIFI
+	bool "Broadcom Wi-Fi (bcmdhd_101_16) for Exynos 9825"
+	depends on WLAN_VENDOR_BROADCOM
+	help
+	  Broadcom BCM4375 Wi-Fi driver for Note 10+ (d2s).
+
+source "drivers/net/wireless/broadcom/bcmdhd_101_16/Kconfig"
+
 endif # WLAN_VENDOR_BROADCOM

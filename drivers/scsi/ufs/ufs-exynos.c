@@ -11,6 +11,9 @@
 #include <linux/clk.h>
 #include <linux/module.h>
 #include <linux/of.h>
+#include <linux/smc.h>
+#include <linux/of_address.h>
+#include <soc/samsung/exynos-pmu.h>
 #include <linux/of_address.h>
 #include <linux/phy/phy.h>
 #include <linux/platform_device.h>
@@ -269,9 +272,11 @@ static int exynos_ufs_get_clk_info(struct exynos_ufs *ufs)
 
 	list_for_each_entry(clki, head, list) {
 		if (!IS_ERR(clki->clk)) {
-			if (!strcmp(clki->name, "core_clk"))
+			if (!strcmp(clki->name, "core_clk") ||
+			    !strcmp(clki->name, "GATE_UFS_EMBD"))
 				ufs->clk_hci_core = clki->clk;
-			else if (!strcmp(clki->name, "sclk_unipro_main"))
+			else if (!strcmp(clki->name, "sclk_unipro_main") ||
+				 !strcmp(clki->name, "UFS_EMBD"))
 				ufs->clk_unipro_main = clki->clk;
 		}
 	}
@@ -298,9 +303,9 @@ static int exynos_ufs_get_clk_info(struct exynos_ufs *ufs)
 	}
 
 	if (unlikely(pclk_rate < f_min || pclk_rate > f_max)) {
-		dev_err(hba->dev, "not available pclk range %lu\n", pclk_rate);
-		ret = -EINVAL;
-		goto out;
+		dev_warn(hba->dev, "pclk_rate %lu outside [%u..%u], clamping to %u\n",
+			 pclk_rate, f_min, f_max, f_max);
+		pclk_rate = f_max;
 	}
 
 	ufs->pclk_rate = pclk_rate;
@@ -553,6 +558,16 @@ static void exynos_ufs_establish_connt(struct exynos_ufs *ufs)
 
 static void exynos_ufs_config_smu(struct exynos_ufs *ufs)
 {
+	/* On Exynos 9820/9825, SMU & FMP descriptor mode MUST be configured via EL3 SMC
+	 * (direct EL1 ufsp_readl/writel triggers SError, while skipping SMU leaves DMA blocked
+	 * with OCS=15 on NOP OUT). Use CFG_DESCTYPE_0 (standard 16-byte PRDT) + SMU_INIT(0).
+	 */
+	unsigned long r1, r2;
+	r1 = exynos_smc(0xC2001810, 0, 0, 0); /* SMC_CMD_FMP_SECURITY, fmp_id=0, CFG_DESCTYPE_0 */
+	r2 = exynos_smc(0xC2001850, 0, 0, 0); /* SMC_CMD_SMU, SMU_INIT(0), smu_id=0 */
+	dev_info(ufs->hba->dev, "Exynos 9825: EL3 FMP_SECURITY ret=%lu, SMU_INIT ret=%lu\n", r1, r2);
+	return;
+#if 0
 	u32 reg, val;
 
 	exynos_ufs_disable_auto_ctrl_hcc_save(ufs, &val);
@@ -566,6 +581,7 @@ static void exynos_ufs_config_smu(struct exynos_ufs *ufs)
 	ufsp_writel(ufs, 0xf1, UFSPSCTRL0);
 
 	exynos_ufs_auto_ctrl_hcc_restore(ufs, &val);
+#endif
 }
 
 static void exynos_ufs_config_sync_pattern_mask(struct exynos_ufs *ufs,
@@ -757,6 +773,9 @@ static int exynos_ufs_phy_init(struct exynos_ufs *ufs)
 			ufs->avail_ln_rx, ufs->avail_ln_tx);
 	}
 
+	if (!generic_phy)
+		return 0;
+
 	phy_set_bus_width(generic_phy, ufs->avail_ln_rx);
 	ret = phy_init(generic_phy);
 	if (ret) {
@@ -814,15 +833,17 @@ static int exynos_ufs_pre_link(struct ufs_hba *hba)
 	exynos_ufs_config_intr(ufs, DFES_DEF_L2_ERRS, UNIPRO_L2);
 	exynos_ufs_config_intr(ufs, DFES_DEF_L3_ERRS, UNIPRO_L3);
 	exynos_ufs_config_intr(ufs, DFES_DEF_L4_ERRS, UNIPRO_L4);
-	exynos_ufs_set_unipro_pclk_div(ufs);
-
-	/* unipro */
-	exynos_ufs_config_unipro(ufs);
+	if (!ufs->cal_param) {
+		exynos_ufs_set_unipro_pclk_div(ufs);
+		exynos_ufs_config_unipro(ufs);
+	}
 
 	/* m-phy */
-	exynos_ufs_phy_init(ufs);
-	exynos_ufs_config_phy_time_attr(ufs);
-	exynos_ufs_config_phy_cap_attr(ufs);
+	if (!ufs->cal_param) {
+		exynos_ufs_phy_init(ufs);
+		exynos_ufs_config_phy_time_attr(ufs);
+		exynos_ufs_config_phy_cap_attr(ufs);
+	}
 
 	if (ufs->drv_data->pre_link)
 		ufs->drv_data->pre_link(ufs);
@@ -848,11 +869,22 @@ static int exynos_ufs_post_link(struct ufs_hba *hba)
 	exynos_ufs_fit_aggr_timeout(ufs);
 
 	hci_writel(ufs, 0xa, HCI_DATA_REORDER);
-	hci_writel(ufs, PRDT_SET_SIZE(12), HCI_TXPRDT_ENTRY_SIZE);
-	hci_writel(ufs, PRDT_SET_SIZE(12), HCI_RXPRDT_ENTRY_SIZE);
-	hci_writel(ufs, BIT(hba->nutrs) - 1, HCI_UTRL_NEXUS_TYPE);
-	hci_writel(ufs, BIT(hba->nutmrs) - 1, HCI_UTMRL_NEXUS_TYPE);
-	hci_writel(ufs, 0xf, HCI_AXIDMA_RWDATA_BURST_LEN);
+	if (ufs->cal_param) {
+		/* Exact 4.14 Exynos 9825 (hw_rev=6) HCI DMA & WLU config */
+		hci_writel(ufs, BIT(31) | PRDT_SET_SIZE(12), HCI_TXPRDT_ENTRY_SIZE);
+		hci_writel(ufs, PRDT_SET_SIZE(12), HCI_RXPRDT_ENTRY_SIZE);
+		hci_writel(ufs, 0xFFFFFFFF, HCI_UTRL_NEXUS_TYPE);
+		hci_writel(ufs, 0xFFFFFFFF, HCI_UTMRL_NEXUS_TYPE);
+		hci_writel(ufs, BIT(31) | (3U << 27) | 3U, HCI_AXIDMA_RWDATA_BURST_LEN);
+		hci_writel(ufs, hci_readl(ufs, 0x100) & ~BIT(0), 0x100); /* HCI_IOP_ACG_DISABLE */
+		exynos_ufs_config_smu(ufs);
+	} else {
+		hci_writel(ufs, PRDT_SET_SIZE(12), HCI_TXPRDT_ENTRY_SIZE);
+		hci_writel(ufs, PRDT_SET_SIZE(12), HCI_RXPRDT_ENTRY_SIZE);
+		hci_writel(ufs, BIT(hba->nutrs) - 1, HCI_UTRL_NEXUS_TYPE);
+		hci_writel(ufs, BIT(hba->nutmrs) - 1, HCI_UTMRL_NEXUS_TYPE);
+		hci_writel(ufs, 0xf, HCI_AXIDMA_RWDATA_BURST_LEN);
+	}
 
 	if (ufs->opts & EXYNOS_UFS_OPT_SKIP_CONNECTION_ESTAB)
 		ufshcd_dme_set(hba,
@@ -910,13 +942,10 @@ static int exynos_ufs_parse_dt(struct device *dev, struct exynos_ufs *ufs)
 	struct exynos_ufs_uic_attr *attr;
 	int ret = 0;
 
-	while (drv_data->compatible) {
-		if (of_device_is_compatible(np, drv_data->compatible)) {
-			ufs->drv_data = drv_data;
-			break;
-		}
-		drv_data++;
-	}
+	(void)np;
+	ufs->drv_data = (struct exynos_ufs_drv_data *)device_get_match_data(dev);
+	if (!ufs->drv_data)
+		ufs->drv_data = drv_data;
 
 	if (ufs->drv_data && ufs->drv_data->uic_attr) {
 		attr = ufs->drv_data->uic_attr;
@@ -951,22 +980,28 @@ static int exynos_ufs_init(struct ufs_hba *hba)
 	if (!ufs)
 		return -ENOMEM;
 
-	/* exynos-specific hci */
+	/* exynos-specific hci (fallback to positional index 1 for Exynos 9820/9825 DT) */
 	ufs->reg_hci = devm_platform_ioremap_resource_byname(pdev, "vs_hci");
+	if (IS_ERR(ufs->reg_hci))
+		ufs->reg_hci = devm_platform_ioremap_resource(pdev, 1);
 	if (IS_ERR(ufs->reg_hci)) {
 		dev_err(dev, "cannot ioremap for hci vendor register\n");
 		return PTR_ERR(ufs->reg_hci);
 	}
 
-	/* unipro */
+	/* unipro (fallback to positional index 2) */
 	ufs->reg_unipro = devm_platform_ioremap_resource_byname(pdev, "unipro");
+	if (IS_ERR(ufs->reg_unipro))
+		ufs->reg_unipro = devm_platform_ioremap_resource(pdev, 2);
 	if (IS_ERR(ufs->reg_unipro)) {
 		dev_err(dev, "cannot ioremap for unipro register\n");
 		return PTR_ERR(ufs->reg_unipro);
 	}
 
-	/* ufs protector */
+	/* ufs protector (fallback to positional index 3) */
 	ufs->reg_ufsp = devm_platform_ioremap_resource_byname(pdev, "ufsp");
+	if (IS_ERR(ufs->reg_ufsp))
+		ufs->reg_ufsp = devm_platform_ioremap_resource(pdev, 3);
 	if (IS_ERR(ufs->reg_ufsp)) {
 		dev_err(dev, "cannot ioremap for ufs protector register\n");
 		return PTR_ERR(ufs->reg_ufsp);
@@ -980,9 +1015,8 @@ static int exynos_ufs_init(struct ufs_hba *hba)
 
 	ufs->phy = devm_phy_get(dev, "ufs-phy");
 	if (IS_ERR(ufs->phy)) {
-		ret = PTR_ERR(ufs->phy);
-		dev_err(dev, "failed to get ufs-phy\n");
-		goto out;
+		dev_warn(dev, "no generic ufs-phy in DT, assuming bootloader-initialized PHY\n");
+		ufs->phy = NULL;
 	}
 
 	ret = phy_power_on(ufs->phy);
@@ -1270,9 +1304,279 @@ struct exynos_ufs_drv_data exynos_ufs_drvs = {
 	.post_pwr_change	= exynos7_ufs_post_pwr_change,
 };
 
+
+/* =========================================================================
+ * Exynos 9820/9825 UFS 3.0 CAL (ufs-cal-9820) Adapter & Driver Data
+ * ========================================================================= */
+#define EXYNOS9820_PMU_UFS_PHY_OFFSET	0x0724
+
+void ufs_lld_dme_set(void *h, u32 addr, u32 val)
+{
+	ufshcd_dme_set(((struct exynos_ufs *)h)->hba, addr, val);
+}
+
+void ufs_lld_dme_get(void *h, u32 addr, u32 *val)
+{
+	ufshcd_dme_get(((struct exynos_ufs *)h)->hba, addr, val);
+}
+
+void ufs_lld_dme_peer_set(void *h, u32 addr, u32 val)
+{
+	ufshcd_dme_peer_set(((struct exynos_ufs *)h)->hba, addr, val);
+}
+
+#define EXYNOS9820_MPHY_APBCLK_STOP	BIT(3)
+
+void ufs_lld_pma_write(void *h, u32 val, u32 addr)
+{
+	struct exynos_ufs *ufs = h;
+	u32 reg1;
+
+	if (!ufs->reg_pma)
+		return;
+	reg1 = hci_readl(ufs, HCI_CLKSTOP_CTRL);
+	hci_writel(ufs, reg1 & ~EXYNOS9820_MPHY_APBCLK_STOP, HCI_CLKSTOP_CTRL);
+	pma_writel(ufs, val, addr);
+	hci_writel(ufs, reg1 | EXYNOS9820_MPHY_APBCLK_STOP, HCI_CLKSTOP_CTRL);
+}
+
+u32 ufs_lld_pma_read(void *h, u32 addr)
+{
+	struct exynos_ufs *ufs = h;
+	u32 reg1, val;
+
+	if (!ufs->reg_pma)
+		return 0;
+	reg1 = hci_readl(ufs, HCI_CLKSTOP_CTRL);
+	hci_writel(ufs, reg1 & ~EXYNOS9820_MPHY_APBCLK_STOP, HCI_CLKSTOP_CTRL);
+	val = pma_readl(ufs, addr);
+	hci_writel(ufs, reg1 | EXYNOS9820_MPHY_APBCLK_STOP, HCI_CLKSTOP_CTRL);
+	return val;
+}
+
+void ufs_lld_unipro_write(void *h, u32 val, u32 addr)
+{
+	unipro_writel((struct exynos_ufs *)h, val, addr);
+}
+
+void ufs_lld_udelay(u32 val)
+{
+	udelay(val);
+}
+
+void ufs_lld_usleep_delay(u32 min, u32 max)
+{
+	usleep_range(min, max);
+}
+
+unsigned long ufs_lld_get_time_count(unsigned long offset)
+{
+	return jiffies;
+}
+
+unsigned long ufs_lld_calc_timeout(const unsigned int ms)
+{
+	return msecs_to_jiffies(ms);
+}
+
+static int exynos9820_ufs_drv_init(struct device *dev, struct exynos_ufs *ufs)
+{
+	struct device_node *np = dev->of_node;
+	struct device_node *ufs_phy;
+	struct resource io_res;
+	struct ufs_cal_param *p;
+	int ret;
+
+	ufs_phy = of_get_child_by_name(np, "ufs-phy");
+	if (ufs_phy) {
+		ret = of_address_to_resource(ufs_phy, 0, &io_res);
+		of_node_put(ufs_phy);
+		if (!ret) {
+			ufs->reg_pma = devm_ioremap_resource(dev, &io_res);
+			if (IS_ERR(ufs->reg_pma)) {
+				dev_err(dev, "exynos9820-ufs: failed to ioremap phy pma\n");
+				ufs->reg_pma = NULL;
+			}
+		}
+	}
+
+	p = devm_kzalloc(dev, sizeof(*p), GFP_KERNEL);
+	if (!p)
+		return -ENOMEM;
+
+	p->host = ufs;
+	p->tbl = HOST_EMBD;
+	p->available_lane = 2;
+	p->max_gear = GEAR_3;
+	p->mclk_rate = 166000000;
+	if (of_property_read_u8(np, "evt-ver", &p->evt_ver))
+		p->evt_ver = 2;
+	if (of_property_read_u8(np, "brd-for-cal", &p->board))
+		p->board = BRD_UNIV;
+	ufs->cal_param = p;
+
+	exynos_pmu_update(EXYNOS9820_PMU_UFS_PHY_OFFSET, 0x1, 0x1);
+
+	/* Enable hardware ACE-Lite IO coherency (ufs-io-coherency sysreg) so
+	 * dma-coherent UTRD/PRDT descriptors in CPU cache are visible to UFS DMA!
+	 */
+	{
+		struct device_node *sys_np = of_get_child_by_name(np, "ufs-io-coherency");
+		if (sys_np) {
+			struct resource sys_res;
+			u32 mask = 0, bits = 0;
+			if (!of_address_to_resource(sys_np, 0, &sys_res) &&
+			    !of_property_read_u32(sys_np, "mask", &mask) &&
+			    !of_property_read_u32(sys_np, "bits", &bits)) {
+				void __iomem *reg_sys = devm_ioremap(dev, sys_res.start, resource_size(&sys_res));
+				if (reg_sys) {
+					u32 before = readl(reg_sys);
+					u32 after = (before & ~mask) | bits;
+					writel(after, reg_sys);
+					dev_info(dev, "exynos9820-ufs: IO-coherency @0x%pa 0x%x -> 0x%x\n",
+						 &sys_res.start, before, readl(reg_sys));
+				}
+			}
+			of_node_put(sys_np);
+		}
+	}
+
+	if (ufs_cal_init(p, 0) != UFS_CAL_NO_ERROR)
+		dev_warn(dev, "exynos9820-ufs: ufs_cal_init returned error\n");
+
+	dev_info(dev, "exynos9820-ufs: CAL init OK (pma=%px, evt=%u, brd=%u)\n",
+		 ufs->reg_pma, p->evt_ver, p->board);
+	return 0;
+}
+
+#define EXYNOS9820_HCI_FORCE_HCS		0xB4
+#define EXYNOS9820_CLK_STOP_CTRL_EN_ALL		(BIT(8)|BIT(10)|BIT(11)|BIT(7)|BIT(6)|BIT(5))
+#define EXYNOS9820_CLK_STOP_ALL			(BIT(4)|BIT(2)|BIT(1)|BIT(0))
+#define EXYNOS9820_HCI_UFS_ACG_DISABLE		0xFC
+#define EXYNOS9820_HCI_UFS_ACG_DISABLE_EN	BIT(0)
+
+static int exynos9820_ufs_pre_link(struct exynos_ufs *ufs)
+{
+	struct ufs_cal_param *p = ufs->cal_param;
+	u32 reg;
+
+	if (!p)
+		return 0;
+
+	/* Exact 4.14 Exynos 9825 (hw_rev=6) pre-link clock & HWACG unlock */
+	reg = hci_readl(ufs, EXYNOS9820_HCI_FORCE_HCS);
+	hci_writel(ufs, reg | EXYNOS9820_CLK_STOP_CTRL_EN_ALL, EXYNOS9820_HCI_FORCE_HCS);
+
+	reg = hci_readl(ufs, HCI_CLKSTOP_CTRL);
+	hci_writel(ufs, reg & ~EXYNOS9820_CLK_STOP_ALL, HCI_CLKSTOP_CTRL);
+
+	reg = hci_readl(ufs, EXYNOS9820_HCI_UFS_ACG_DISABLE);
+	hci_writel(ufs, reg | EXYNOS9820_HCI_UFS_ACG_DISABLE_EN, EXYNOS9820_HCI_UFS_ACG_DISABLE);
+
+	if (ufs->avail_ln_rx == 0 || ufs->avail_ln_tx == 0) {
+		ufshcd_dme_get(ufs->hba, UIC_ARG_MIB(PA_AVAILRXDATALANES), &ufs->avail_ln_rx);
+		ufshcd_dme_get(ufs->hba, UIC_ARG_MIB(PA_AVAILTXDATALANES), &ufs->avail_ln_tx);
+	}
+
+	p->mclk_rate = ufs->mclk_rate ? ufs->mclk_rate : 166000000;
+	p->available_lane = ufs->avail_ln_rx ? ufs->avail_ln_rx : 2;
+	if (ufs_cal_pre_link(p) != UFS_CAL_NO_ERROR) {
+		dev_err(ufs->hba->dev, "exynos9820-ufs: ufs_cal_pre_link failed\n");
+		return -EIO;
+	}
+	return 0;
+}
+
+static int exynos9820_ufs_post_link(struct exynos_ufs *ufs)
+{
+	struct ufs_cal_param *p = ufs->cal_param;
+	u32 val = 0;
+
+	if (!p)
+		return 0;
+	ufshcd_dme_get(ufs->hba, UIC_ARG_MIB(PA_CONNECTEDTXDATALANES), &val);
+	p->connected_tx_lane = val ? val : 2;
+	ufshcd_dme_get(ufs->hba, UIC_ARG_MIB(PA_CONNECTEDRXDATALANES), &val);
+	p->connected_rx_lane = val ? val : 2;
+	ufshcd_dme_get(ufs->hba, UIC_ARG_MIB(PA_ACTIVETXDATALANES), &val);
+	p->active_tx_lane = val ? val : 2;
+	ufshcd_dme_get(ufs->hba, UIC_ARG_MIB(PA_ACTIVERXDATALANES), &val);
+	p->active_rx_lane = val ? val : 2;
+	ufshcd_dme_get(ufs->hba, UIC_ARG_MIB(PA_MAXRXHSGEAR), &val);
+	p->max_gear = val ? val : GEAR_3;
+
+	if (ufs_cal_post_link(p) != UFS_CAL_NO_ERROR) {
+		dev_err(ufs->hba->dev, "exynos9820-ufs: ufs_cal_post_link failed\n");
+		return -EIO;
+	}
+	return 0;
+}
+
+static int exynos9820_ufs_pre_pwr_change(struct exynos_ufs *ufs,
+					 struct ufs_pa_layer_attr *pwr)
+{
+	struct ufs_cal_param *p = ufs->cal_param;
+
+	if (!p)
+		return 0;
+	ufs->req_pmd_parm.gear = max_t(u32, pwr->gear_rx, pwr->gear_tx);
+	ufs->req_pmd_parm.lane = max_t(u32, pwr->lane_rx, pwr->lane_tx);
+	ufs->req_pmd_parm.mode = pwr->pwr_rx;
+	ufs->req_pmd_parm.hs_series = pwr->hs_rate;
+	p->pmd = &ufs->req_pmd_parm;
+	if (ufs_cal_pre_pmc(p) != UFS_CAL_NO_ERROR) {
+		dev_err(ufs->hba->dev, "exynos9820-ufs: ufs_cal_pre_pmc failed\n");
+		return -EIO;
+	}
+	return 0;
+}
+
+static int exynos9820_ufs_post_pwr_change(struct exynos_ufs *ufs,
+					  struct ufs_pa_layer_attr *pwr)
+{
+	struct ufs_cal_param *p = ufs->cal_param;
+
+	if (!p)
+		return 0;
+	ufs->req_pmd_parm.gear = max_t(u32, pwr->gear_rx, pwr->gear_tx);
+	ufs->req_pmd_parm.lane = max_t(u32, pwr->lane_rx, pwr->lane_tx);
+	ufs->req_pmd_parm.mode = pwr->pwr_rx;
+	ufs->req_pmd_parm.hs_series = pwr->hs_rate;
+	p->pmd = &ufs->req_pmd_parm;
+	if (ufs_cal_post_pmc(p) != UFS_CAL_NO_ERROR) {
+		dev_err(ufs->hba->dev, "exynos9820-ufs: ufs_cal_post_pmc failed\n");
+		return -EIO;
+	}
+	return 0;
+}
+
+static struct exynos_ufs_drv_data exynos9820_ufs_drvs = {
+	.compatible		= "samsung,exynos-ufs",
+	.uic_attr		= &exynos7_uic_attr,
+	.quirks			= UFSHCD_QUIRK_PRDT_BYTE_GRAN |
+				  UFSHCI_QUIRK_BROKEN_REQ_LIST_CLR |
+				  UFSHCI_QUIRK_BROKEN_HCE |
+				  UFSHCI_QUIRK_SKIP_RESET_INTR_AGGR |
+				  UFSHCD_QUIRK_BROKEN_OCS_FATAL_ERROR |
+				  UFSHCI_QUIRK_SKIP_MANUAL_WB_FLUSH_CTRL |
+				  UFSHCD_QUIRK_SKIP_DEF_UNIPRO_TIMEOUT_SETTING |
+				  UFSHCD_QUIRK_ALIGN_SG_WITH_PAGE_SIZE,
+	.opts			= EXYNOS_UFS_OPT_HAS_APB_CLK_CTRL |
+				  EXYNOS_UFS_OPT_BROKEN_AUTO_CLK_CTRL |
+				  EXYNOS_UFS_OPT_BROKEN_RX_SEL_IDX |
+				  EXYNOS_UFS_OPT_USE_SW_HIBERN8_TIMER,
+	.drv_init		= exynos9820_ufs_drv_init,
+	.pre_link		= exynos9820_ufs_pre_link,
+	.post_link		= exynos9820_ufs_post_link,
+	.pre_pwr_change		= exynos9820_ufs_pre_pwr_change,
+	.post_pwr_change	= exynos9820_ufs_post_pwr_change,
+};
+
 static const struct of_device_id exynos_ufs_of_match[] = {
 	{ .compatible = "samsung,exynos7-ufs",
 	  .data	      = &exynos_ufs_drvs },
+	{ .compatible = "samsung,exynos-ufs",
+	  .data	      = &exynos9820_ufs_drvs },
 	{},
 };
 

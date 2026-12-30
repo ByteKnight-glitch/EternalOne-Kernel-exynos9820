@@ -1021,6 +1021,11 @@ static int dwc3_core_init(struct dwc3 *dwc)
 	if (ret)
 		goto err1;
 
+	/* Re-apply PHY setup after phy_init/link_rst + core soft reset (r48) */
+	ret = dwc3_phy_setup(dwc);
+	if (ret)
+		goto err1;
+
 	/*
 	 * Write Linux Version Code to our GUID register so it's easy to figure
 	 * out which kernel version a bug was found.
@@ -1395,8 +1400,11 @@ static void dwc3_get_properties(struct dwc3 *dwc)
 				"snps,dis_u3_susphy_quirk");
 	dwc->dis_u2_susphy_quirk = device_property_read_bool(dev,
 				"snps,dis_u2_susphy_quirk");
-	dwc->dis_enblslpm_quirk = device_property_read_bool(dev,
-				"snps,dis_enblslpm_quirk");
+	/* Exynos9825 r50: keep USB2/USB3 SUSPHY and ENBLSLPM disabled to prevent reconnect wedge */
+	dwc->dis_u3_susphy_quirk = true;
+	dwc->dis_u2_susphy_quirk = true;
+	dwc->dis_enblslpm_quirk = true;
+	dwc->dis_enblslpm_quirk = true;
 	dwc->dis_u1_entry_quirk = device_property_read_bool(dev,
 				"snps,dis-u1-entry-quirk");
 	dwc->dis_u2_entry_quirk = device_property_read_bool(dev,
