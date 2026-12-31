@@ -21,3 +21,13 @@ config MEDIA_EXYNOS
 
 source "drivers/media/platform/exynos/camera-pp/Kconfig"
 source "drivers/media/platform/exynos/fimc-is2/Kconfig"
+
+config VIDEO_EXYNOS_SMFC
+	bool "Exynos Still MFC(H/W JPEG CODEC) Driver"
+	depends on VIDEO_DEV && VIDEO_V2 || VIDEO_DEV
+	depends on ARCH_EXYNOS
+	select V4L2_MEM2MEM_DEV
+	select VIDEOBUF2_DMA_SG
+	default n
+	help
+	  Still MFC(Multi Format Codec) V4L2 Driver for Exynos SoCs.

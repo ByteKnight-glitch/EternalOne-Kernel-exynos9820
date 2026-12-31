@@ -1237,7 +1237,7 @@ int fimc_is_video_probe(struct fimc_is_video *video,
 	video->type		= (vfl_dir == VFL_DIR_RX) ? FIMC_IS_VIDEO_TYPE_CAPTURE : FIMC_IS_VIDEO_TYPE_LEADER;
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(3,7,0))
 	video->vd.vfl_dir	= vfl_dir;
-	video->vd.device_caps	= ((vfl_dir == VFL_DIR_RX) ? V4L2_CAP_VIDEO_CAPTURE_MPLANE : V4L2_CAP_VIDEO_OUTPUT_MPLANE) | V4L2_CAP_STREAMING;
+	video->vd.device_caps	= ((vfl_dir == VFL_DIR_M2M) ? (V4L2_CAP_VIDEO_CAPTURE_MPLANE | V4L2_CAP_VIDEO_OUTPUT_MPLANE | V4L2_CAP_VIDEO_M2M_MPLANE) : ((vfl_dir == VFL_DIR_RX) ? V4L2_CAP_VIDEO_CAPTURE_MPLANE : V4L2_CAP_VIDEO_OUTPUT_MPLANE)) | V4L2_CAP_STREAMING;
 #endif
 	video->vd.v4l2_dev	= v4l2_dev;
 	video->vd.fops		= fops;

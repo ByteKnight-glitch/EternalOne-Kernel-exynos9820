@@ -340,8 +340,8 @@ void smfc_hwconfigure_2nd_image(struct smfc_ctx *ctx, bool hwfc_enabled)
 	__raw_writel(ctx->thumb_width | (ctx->thumb_height << 16),
 			ctx->smfc->reg + REG_SEC_IMAGE_SIZE);
 
-	vb2buf_img = v4l2_m2m_next_src_buf(ctx->fh.m2m_ctx);
-	vb2buf_jpg = v4l2_m2m_next_dst_buf(ctx->fh.m2m_ctx);
+	vb2buf_img = &v4l2_m2m_next_src_buf(ctx->fh.m2m_ctx)->vb2_buf;
+	vb2buf_jpg = &v4l2_m2m_next_dst_buf(ctx->fh.m2m_ctx)->vb2_buf;
 
 	smfc_hwconfigure_image_base(ctx, vb2buf_img, true);
 	/*

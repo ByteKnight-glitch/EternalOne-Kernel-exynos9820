@@ -922,8 +922,6 @@ const struct v4l2_ioctl_ops smfc_v4l2_ioctl_ops = {
 	.vidioc_querycap		= smfc_v4l2_querycap,
 	.vidioc_enum_fmt_vid_cap	= smfc_v4l2_enum_fmt,
 	.vidioc_enum_fmt_vid_out	= smfc_v4l2_enum_fmt,
-	.vidioc_enum_fmt_vid_cap_mplane	= smfc_v4l2_enum_fmt_mplane,
-	.vidioc_enum_fmt_vid_out_mplane	= smfc_v4l2_enum_fmt_mplane,
 	.vidioc_g_fmt_vid_cap		= smfc_v4l2_g_fmt,
 	.vidioc_g_fmt_vid_out		= smfc_v4l2_g_fmt,
 	.vidioc_g_fmt_vid_cap_mplane	= smfc_v4l2_g_fmt_mplane,
@@ -936,8 +934,6 @@ const struct v4l2_ioctl_ops smfc_v4l2_ioctl_ops = {
 	.vidioc_s_fmt_vid_out		= smfc_v4l2_s_fmt,
 	.vidioc_s_fmt_vid_cap_mplane	= smfc_v4l2_s_fmt_mplane,
 	.vidioc_s_fmt_vid_out_mplane	= smfc_v4l2_s_fmt_mplane,
-	.vidioc_cropcap			= smfc_v4l2_cropcap,
-	.vidioc_s_crop			= smfc_v4l2_s_crop,
 
 	.vidioc_reqbufs			= v4l2_m2m_ioctl_reqbufs,
 	.vidioc_querybuf		= v4l2_m2m_ioctl_querybuf,

@@ -121,8 +121,6 @@ static irqreturn_t exynos_smfc_irq_handler(int irq, void *priv)
 							thumb_streamsize);
 			}
 
-			vb->reserved2 =
-				(__u32)ktime_us_delta(ktime, ctx->ktime_beg);
 			v4l2_m2m_buf_done(vb, state);
 		}
 
@@ -153,9 +151,9 @@ static irqreturn_t exynos_smfc_irq_handler(int irq, void *priv)
 	return IRQ_HANDLED;
 }
 
-static void smfc_timedout_handler(unsigned long arg)
+static void smfc_timedout_handler(struct timer_list *t)
 {
-	struct smfc_dev *smfc = (struct smfc_dev *)arg;
+	struct smfc_dev *smfc = from_timer(smfc, t, timer);
 	struct smfc_ctx *ctx;
 	unsigned long flags;
 	bool suspending;
@@ -361,21 +359,21 @@ static void smfc_vb2_buf_queue(struct vb2_buffer *vb)
 
 static void smfc_vb2_stop_streaming(struct vb2_queue *vq)
 {
-	struct vb2_buffer *vb;
+	struct vb2_v4l2_buffer *vb;
 	struct smfc_ctx *ctx = vb2_get_drv_priv(vq);
 
 	if (V4L2_TYPE_IS_OUTPUT(vq->type)) {
 		while ((vb = v4l2_m2m_src_buf_remove(ctx->fh.m2m_ctx)))
-			vb2_buffer_done(vb, VB2_BUF_STATE_ERROR);
+			v4l2_m2m_buf_done(vb, VB2_BUF_STATE_ERROR);
 	} else {
 		while ((vb = v4l2_m2m_dst_buf_remove(ctx->fh.m2m_ctx)))
-			vb2_buffer_done(vb, VB2_BUF_STATE_ERROR);
+			v4l2_m2m_buf_done(vb, VB2_BUF_STATE_ERROR);
 	}
 
 	vb2_wait_for_all_buffers(vq);
 }
 
-static int smfc_vb2_dma_sg_flags(struct vb2_buffer *vb)
+static int __maybe_unused smfc_vb2_dma_sg_flags(struct vb2_buffer *vb)
 {
 	int flags = 0;
 	struct vb2_queue *vq = vb->vb2_queue;
@@ -394,7 +392,7 @@ static int smfc_vb2_dma_sg_flags(struct vb2_buffer *vb)
 		struct smfc_ctx *ctx = vq->drv_priv;
 
 		if (!!(ctx->flags & SMFC_CTX_COMPRESS) && ctx->enable_hwfc)
-			flags = VB2_DMA_SG_MEMFLAG_IOMMU_UNCACHED;
+			flags = 0;
 	}
 
 	return flags;
@@ -409,7 +407,6 @@ static struct vb2_ops smfc_vb2_ops = {
 	.wait_finish	= vb2_ops_wait_finish,
 	.wait_prepare	= vb2_ops_wait_prepare,
 	.stop_streaming	= smfc_vb2_stop_streaming,
-	.mem_flags	= smfc_vb2_dma_sg_flags,
 };
 
 static int smfc_queue_init(void *priv, struct vb2_queue *src_vq,
@@ -724,6 +721,7 @@ static int smfc_init_v4l2(struct device *dev, struct smfc_dev *smfc)
 	smfc->videodev->release		= video_device_release;
 	smfc->videodev->lock		= &smfc->video_device_mutex;
 	smfc->videodev->vfl_dir		= VFL_DIR_M2M;
+	smfc->videodev->device_caps	= V4L2_CAP_VIDEO_M2M | V4L2_CAP_VIDEO_M2M_MPLANE | V4L2_CAP_VIDEO_CAPTURE | V4L2_CAP_VIDEO_CAPTURE_MPLANE | V4L2_CAP_VIDEO_OUTPUT | V4L2_CAP_VIDEO_OUTPUT_MPLANE | V4L2_CAP_STREAMING;
 	smfc->videodev->v4l2_dev	= &smfc->v4l2_dev;
 
 	video_set_drvdata(smfc->videodev, smfc);
@@ -736,7 +734,7 @@ static int smfc_init_v4l2(struct device *dev, struct smfc_dev *smfc)
 	}
 
 	/* TODO: promote the magic number 12 in public */
-	ret = video_register_device(smfc->videodev, VFL_TYPE_GRABBER, 12);
+	ret = video_register_device(smfc->videodev, VFL_TYPE_VIDEO, 12);
 	if (ret < 0) {
 		dev_err(dev, "Failed(%d) to register video_device[%d]\n",
 			ret, 12);
@@ -965,7 +963,7 @@ static int exynos_smfc_probe(struct platform_device *pdev)
 	if (ret < 0)
 		goto err_iommu;
 
-	setup_timer(&smfc->timer, smfc_timedout_handler, (unsigned long)smfc);
+	timer_setup(&smfc->timer, smfc_timedout_handler, 0);
 
 	ret = smfc_find_hw_version(&pdev->dev, smfc);
 	if (ret < 0)
