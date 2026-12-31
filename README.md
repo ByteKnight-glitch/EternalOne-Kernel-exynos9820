@@ -41,13 +41,13 @@
 | **Cellular Modem (`S5000AP`)** | `mcu_ipc` + `shm_ipc` + `modem_v1` | ✅ **Live** | Baseband `N975FXXS9HWG9`, `cpboot-daemon`, `ril-daemon`, `cass` running |
 | **Wi-Fi 6 (`BCM4375`)** | `bcmdhd_101_16` + `pcie-exynos-host-v0` + `dhd_custom_exynos` | ✅ **Live** | PCIe0 `0000:01:00.0`, `wlan0`/`swlan0`/`p2p0`, FW `18.41.117` via `ueventd` |
 | **Reboot / Recovery / Power-Off** | `exynos9820-reboot.c` (PMU `INFORM2/3` + `SWRESET`/`PS_HOLD`) | ✅ **Live** | `adb reboot recovery`, normal reboot, and power-off working (`5.10.237-android12-9-31999025-abN975FXXU9HXJ1`) |
-| **Full Audio (Speakers + Mic)** | `abox` (`Calliope`) + `cs47l92` + dual `cs35l40` + `vts` + `d_madera` | ✅ **Live (`r83`)** | Real DAPM endpoints (`UAIF1 32-bit/4ch/48kHz`), DSP1 `spk-prot.wmfw` booted, stable speaker playback |
+| **Full Audio (Speakers + Mic + VDMA)** | `abox` (`Calliope`) + `abox_vdma` + `cs47l92` + dual `cs35l40` + `vts` + `d_madera` | ✅ **Live (`r105`)** | Real DAPM endpoints (`UAIF1 32-bit/4ch/48kHz`), DSP1 `spk-prot.wmfw` booted, `abox_vdma` virtual PCMs (`pcmC1D0/20..23`) live |
 | **Vibration / Haptics** | `cs40l2x` (`16-0040`) + `sec_vibrator` + `timed_output` | ✅ **Live (`r84`)** | `IVibrator/default` bound, linear haptic motor working |
 | **Sensors (SensorHub SSP/BBD)** | `drivers/sensorhub/brcm/` (`BCM4775` SPI + `CONFIG_GPIO_SYSFS`) | ✅ **Live (`r86`)** | 33 h/w sensors (`LSM6DSO` accel/gyro, `AK09916C` mag, `LPS22H` baro, `TMD4907` light/prox), `RC:0 EC:0` |
 | **Root (KernelSU-Next + ReZygisk)** | `KernelSU-Next` dev (`v3.4.2`) + ReZygisk | ✅ **Live (`r75`)** | Full root ADB & app management working |
 | **2D Graphics (`Exynos G2D` + `Scaler`)** | `drivers/gpu/exynos/g2d/` (`/dev/g2d`) + `exynos/scaler` (`/dev/video50`, `/dev/m2m1shot_scaler0`) | ✅ **Live (`r100`)** | Real `iovmm_map`/`unmap` SysMMU support, V4L2 crop ioctls fixed for `libacryl`/`ExynosHWC` |
 | **Camera (`fimc-is2` + SMFC + GDC + OIS)** | `fimc-is2` (DDK + RTA + OIS MCU) + `s2mpb02`/`03` + `smfc` (`/dev/video12`) + `camerapp-gdc` | ✅ **Live (`r104`)** | Live viewfinder (DPU20 DPP fix), rear lenses (`0.5x/1x/2x/4x`), and real photo capture working (`smfc` `is_multiplanar` + `vb2-dma-sg` IOVMM) |
-| **SuSFS v2.4.0 + Cleanup + ThinLTO** | `susfs4ksu` + debug cleanup + ThinLTO | 📋 **Planned** | Final release polish after audio/camcorder & timeout checks |
+| **SuSFS v2.4.0 + ThinLTO** | `susfs4ksu` `v2.4.0` + `CONFIG_LTO_CLANG_THIN=y` + release cmdline | ✅ **Live (`r106`)** | Full inline SuSFS v2.4.0 hooks with KernelSU-Next, ThinLTO enabled, bring-up log spam cleaned |
 
 ---
 
