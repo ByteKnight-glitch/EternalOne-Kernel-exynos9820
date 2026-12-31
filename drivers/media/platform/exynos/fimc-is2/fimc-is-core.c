@@ -1152,21 +1152,20 @@ static int fimc_is_probe(struct platform_device *pdev)
 	dev_set_drvdata(fimc_is_dev, core);
 
 	pdata = dev_get_platdata(&pdev->dev);
-	if (!pdata) {
-#ifdef CONFIG_OF
-		ret = fimc_is_parse_dt(pdev);
-		if (ret) {
-			err("fimc_is_parse_dt is fail(%d)", ret);
-			return ret;
-		}
-
-		pdata = dev_get_platdata(&pdev->dev);
-#else
-		BUG();
-#endif
-	} else {
-		pdata->pinctrl = devm_pinctrl_get(&pdev->dev);
+	if (pdata) {
+		kfree(pdata);
+		pdev->dev.platform_data = NULL;
 	}
+#ifdef CONFIG_OF
+	ret = fimc_is_parse_dt(pdev);
+	if (ret) {
+		err("fimc_is_parse_dt is fail(%d)", ret);
+		return ret;
+	}
+	pdata = dev_get_platdata(&pdev->dev);
+#else
+	BUG();
+#endif
 
 #ifdef USE_ION_ALLOC
 	core->fimc_ion_client = exynos_ion_client_create("fimc-is");
