@@ -86,7 +86,7 @@ int sensor_module_s_stream_paf(struct fimc_is_module_enum *module,
 	struct fimc_is_sensor_cfg *cfg, int enable)
 {
 	int ret = 0;
-	struct v4l2_subdev_format fmt;
+	struct v4l2_subdev_format fmt = { .which = V4L2_SUBDEV_FORMAT_ACTIVE, .pad = 0 };
 	struct v4l2_subdev *subdev;
 
 #if defined(CONFIG_CAMERA_PDP)
