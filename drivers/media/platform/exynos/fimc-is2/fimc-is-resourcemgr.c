@@ -733,18 +733,16 @@ static int __init fimc_is_reserved_mem_setup(struct reserved_mem *rmem)
 
 	fimc_is_lib_vm.phys_addr = rmem->base;
 	fimc_is_lib_vm.addr = (void *)kbase;
-	fimc_is_lib_vm.size = LIB_SIZE + PAGE_SIZE;
+	fimc_is_lib_vm.size = LIB_SIZE;
 
 	BUG_ON(rmem->size < LIB_SIZE);
 
-	vm_area_add_early(&fimc_is_lib_vm);
 
 	probe_info("fimc-is library memory: 0x%llx\n", kbase);
 
 	fimc_is_heap_vm.addr = (void *)HEAP_START;
-	fimc_is_heap_vm.size = HEAP_SIZE + PAGE_SIZE;
+	fimc_is_heap_vm.size = HEAP_SIZE;
 
-	vm_area_add_early(&fimc_is_heap_vm);
 
 	probe_info("fimc-is heap memory: 0x%lx\n", HEAP_START);
 
@@ -769,28 +767,25 @@ static int __init fimc_is_lib_mem_alloc(char *str)
 
 	fimc_is_lib_vm.phys_addr = memblock_phys_alloc(LIB_SIZE, SZ_2M);
 	fimc_is_lib_vm.addr = (void *)addr;
-	fimc_is_lib_vm.size = LIB_SIZE + PAGE_SIZE;
-	vm_area_add_early(&fimc_is_lib_vm);
+	fimc_is_lib_vm.size = LIB_SIZE;
 
 	probe_info("fimc-is library memory: 0x%lx\n", addr);
 
 	fimc_is_heap_vm.addr = (void *)HEAP_START;
-	fimc_is_heap_vm.size = HEAP_SIZE + PAGE_SIZE;
+	fimc_is_heap_vm.size = HEAP_SIZE;
 
-	vm_area_add_early(&fimc_is_heap_vm);
 
 	probe_info("fimc-is heap DDK memory: 0x%lx\n", HEAP_START);
 
 	fimc_is_heap_rta_vm.addr = (void *)HEAP_RTA_START;
-	fimc_is_heap_rta_vm.size = HEAP_RTA_SIZE + PAGE_SIZE;
+	fimc_is_heap_rta_vm.size = HEAP_RTA_SIZE;
 
-	vm_area_add_early(&fimc_is_heap_rta_vm);
 
 	probe_info("fimc-is heap RTA memory: 0x%lx\n", HEAP_RTA_START);
 
 	return 0;
 }
-__setup("reserve-fimc=", fimc_is_lib_mem_alloc);
+early_param("reserve-fimc", fimc_is_lib_mem_alloc);
 #endif
 
 static int fimc_is_lib_mem_map(void)
@@ -816,7 +811,6 @@ static int fimc_is_lib_mem_map(void)
 
 	if (map_vm_area(&fimc_is_lib_vm, prot, pages)) {
 		probe_err("failed to mapping between virt and phys for binary");
-		vunmap(fimc_is_lib_vm.addr);
 		kfree(pages);
 		return -ENOMEM;
 	}
@@ -859,7 +853,6 @@ static int fimc_is_heap_mem_map(struct fimc_is_resourcemgr *resourcemgr,
 
 	if (map_vm_area(vm, PAGE_KERNEL, pages)) {
 		probe_err("failed to mapping between virt and phys for binary");
-		vunmap(vm->addr);
 		vfree(pages);
 		CALL_VOID_BUFOP(pb, free, pb);
 		return -ENOMEM;

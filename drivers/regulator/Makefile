@@ -166,3 +166,5 @@ obj-$(CONFIG_REGULATOR_S2MPS20) += s2mps20_regulator.o
 obj-$(CONFIG_REGULATOR_S2DOS05) += s2dos05.o s2dos05_powermeter.o
 
 obj-$(CONFIG_REGULATOR_S2MPB02) += s2mpb02-regulator.o
+
+obj-$(CONFIG_REGULATOR_S2MPB03) += s2mpb03.o

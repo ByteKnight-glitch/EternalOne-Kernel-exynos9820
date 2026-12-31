@@ -171,8 +171,6 @@ static inline int abox_cmpnt_read3(struct snd_soc_component *cmpnt, unsigned int
 	*val = snd_soc_component_read(cmpnt, reg);
 	return 0;
 }
-static inline int snd_soc_dapm_connected_output_ep(struct snd_soc_dapm_widget *w, struct list_head *list) { return 0; }
-static inline int snd_soc_dapm_connected_input_ep(struct snd_soc_dapm_widget *w, struct list_head *list) { return 0; }
 #ifndef wakeup_source_init
 static inline void abox_wakeup_source_init(struct wakeup_source *ws, const char *name)
 {

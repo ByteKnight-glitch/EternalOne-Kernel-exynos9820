@@ -664,8 +664,17 @@ static struct snd_soc_dai_link_component d_dummy_dlc[] = {
 static int d_abox_hw_params_fixup(struct snd_soc_pcm_runtime *rtd,
 				  struct snd_pcm_hw_params *params)
 {
+	struct snd_soc_dpcm *dpcm;
 	int stream = (!rtd->dai_link->dpcm_playback && rtd->dai_link->dpcm_capture) ?
 		     SNDRV_PCM_STREAM_CAPTURE : SNDRV_PCM_STREAM_PLAYBACK;
+
+	list_for_each_entry(dpcm, &rtd->dpcm[SNDRV_PCM_STREAM_CAPTURE].fe_clients, list_fe) {
+		if (&dpcm->hw_params == params) {
+			stream = SNDRV_PCM_STREAM_CAPTURE;
+			break;
+		}
+	}
+
 	return abox_hw_params_fixup_helper(rtd, params, stream);
 }
 

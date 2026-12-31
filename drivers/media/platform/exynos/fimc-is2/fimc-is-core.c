@@ -1164,6 +1164,8 @@ static int fimc_is_probe(struct platform_device *pdev)
 #else
 		BUG();
 #endif
+	} else {
+		pdata->pinctrl = devm_pinctrl_get(&pdev->dev);
 	}
 
 #ifdef USE_ION_ALLOC
@@ -1596,7 +1598,7 @@ static int fimc_is_probe(struct platform_device *pdev)
 
 	ret = sysfs_create_group(&core->pdev->dev.kobj, &fimc_is_debug_attr_group);
 
-	s = pinctrl_lookup_state(pdata->pinctrl, "release");
+	s = IS_ERR_OR_NULL(pdata->pinctrl) ? ERR_PTR(-ENODEV) : pinctrl_lookup_state(pdata->pinctrl, "release");
 
 	if (!IS_ERR(s)) {
 		if (pinctrl_select_state(pdata->pinctrl, s) < 0) {
