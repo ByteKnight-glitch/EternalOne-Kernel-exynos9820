@@ -166,8 +166,8 @@ static long is_vb2_dma_sg_remap_attr(struct fimc_is_vb2_buf *vbuf, int attr)
 			if (device_get_dma_attr(buf->dev) == DEV_DMA_COHERENT)
 				ioprot |= IOMMU_CACHE;
 
-			vbuf->dva[plane] = ion_iovmm_map_attr(buf->db_attach, 0, buf->size,
-					DMA_BIDIRECTIONAL, ioprot, attr);
+			vbuf->dva[plane] = iovmm_map(buf->dev, vbuf->sgt[plane]->sgl, 0, buf->size,
+					DMA_BIDIRECTIONAL, ioprot);
 			if (IS_ERR_VALUE(vbuf->dva[plane])) {
 				pr_err("Error from ion_iovmm_map()=%pad\n", &vbuf->dva[plane]);
 				ret = vbuf->dva[plane];

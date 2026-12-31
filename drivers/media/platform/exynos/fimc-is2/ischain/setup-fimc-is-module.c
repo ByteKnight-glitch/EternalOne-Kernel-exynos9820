@@ -43,6 +43,45 @@ static int release_shared_rsc(struct exynos_sensor_pin *pin_ctrls)
 	return 0;
 }
 
+
+struct fimc_is_reg_cache {
+	struct device *dev;
+	char name[64];
+	struct regulator *reg;
+};
+
+static DEFINE_MUTEX(fimc_is_reg_cache_lock);
+static struct fimc_is_reg_cache fimc_is_reg_cache_tbl[96];
+
+static struct regulator *fimc_is_get_cached_regulator(struct device *dev, const char *name)
+{
+	int i, free_idx = -1;
+	struct regulator *reg;
+
+	mutex_lock(&fimc_is_reg_cache_lock);
+	for (i = 0; i < ARRAY_SIZE(fimc_is_reg_cache_tbl); i++) {
+		if (fimc_is_reg_cache_tbl[i].reg) {
+			if (fimc_is_reg_cache_tbl[i].dev == dev &&
+			    !strcmp(fimc_is_reg_cache_tbl[i].name, name)) {
+				reg = fimc_is_reg_cache_tbl[i].reg;
+				mutex_unlock(&fimc_is_reg_cache_lock);
+				return reg;
+			}
+		} else if (free_idx < 0) {
+			free_idx = i;
+		}
+	}
+	reg = regulator_get_optional(dev, name);
+	if (!IS_ERR_OR_NULL(reg) && free_idx >= 0) {
+		fimc_is_reg_cache_tbl[free_idx].dev = dev;
+		strlcpy(fimc_is_reg_cache_tbl[free_idx].name, name,
+			sizeof(fimc_is_reg_cache_tbl[free_idx].name));
+		fimc_is_reg_cache_tbl[free_idx].reg = reg;
+	}
+	mutex_unlock(&fimc_is_reg_cache_lock);
+	return reg;
+}
+
 static int exynos_fimc_is_module_pin_control(struct fimc_is_module_enum *module,
 	struct pinctrl *pinctrl, struct exynos_sensor_pin *pin_ctrls, u32 scenario)
 {
@@ -128,47 +167,37 @@ static int exynos_fimc_is_module_pin_control(struct fimc_is_module_enum *module,
 		{
 			struct regulator *regulator = NULL;
 
-			regulator = regulator_get_optional(dev, name);
+			regulator = fimc_is_get_cached_regulator(dev, name);
 			if (IS_ERR_OR_NULL(regulator)) {
 				pr_err("%s : regulator_get(%s) fail\n", __func__, name);
 				return PTR_ERR(regulator);
 			}
 
 			if (value) {
-				if(voltage > 0) {
-					printk(KERN_DEBUG "[@] %s : regulator_set_voltage(%d)\n",__func__, voltage);
+				if (voltage > 0) {
+					printk(KERN_DEBUG "[@] %s : regulator_set_voltage(%d)\n", __func__, voltage);
 					ret = regulator_set_voltage(regulator, voltage, voltage);
-					if(ret) {
+					if (ret)
 						pr_err("%s : regulator_set_voltage(%d) fail\n", __func__, ret);
-					}
 				}
-
-				if (regulator_is_enabled(regulator))
-					pr_warning("%s regulator is already enabled\n", name);
 
 				ret = regulator_enable(regulator);
 				if (ret) {
 					pr_err("%s : regulator_enable(%s) fail\n", __func__, name);
-					regulator_put(regulator);
 					return ret;
 				}
 			} else {
-				if (!regulator_is_enabled(regulator)) {
-					pr_warning("%s regulator is already disabled\n", name);
-					regulator_put(regulator);
+				if (!regulator_is_enabled(regulator))
 					return 0;
-				}
 
 				ret = regulator_disable(regulator);
 				if (ret) {
 					pr_err("%s : regulator_disable(%s) fail\n", __func__, name);
-					regulator_put(regulator);
 					return ret;
 				}
 			}
 
 			usleep_range(delay, delay);
-			regulator_put(regulator);
 		}
 		break;
 	case PIN_I2C:
