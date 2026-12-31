@@ -98,6 +98,8 @@ source "drivers/regulator/Kconfig"
 
 source "drivers/media/Kconfig"
 
+source "drivers/gpu/exynos/Kconfig"
+
 source "drivers/video/Kconfig"
 
 source "sound/Kconfig"

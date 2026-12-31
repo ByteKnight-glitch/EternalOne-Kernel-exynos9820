@@ -7,3 +7,5 @@ obj-y			+= drm/ vga/
 obj-$(CONFIG_IMX_IPUV3_CORE)	+= ipu-v3/
 obj-$(CONFIG_TRACE_GPU_MEM)		+= trace/
 obj-$(CONFIG_MALI_MIDGARD) += arm/
+
+obj-$(CONFIG_EXYNOS_GRAPHICS_G2D)	+= exynos/

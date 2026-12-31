@@ -263,6 +263,23 @@ static void *vb2_dma_sg_get_userptr(struct device *dev, unsigned long vaddr,
 			    DMA_ATTR_SKIP_CPU_SYNC))
 		goto userptr_fail_map;
 
+#ifdef CONFIG_EXYNOS_IOVMM
+	if (iommu_get_domain_for_dev(buf->dev)) {
+		int ioprot = IOMMU_READ | IOMMU_WRITE;
+
+		if (device_get_dma_attr(buf->dev) == DEV_DMA_COHERENT)
+			ioprot |= IOMMU_CACHE;
+		buf->iova = iovmm_map(buf->dev, sgt->sgl, 0, size,
+				      buf->dma_dir, ioprot);
+		if (IS_ERR_VALUE(buf->iova)) {
+			pr_err("vb2-dma-sg: userptr iovmm_map failed (%ld)\n", (long)buf->iova);
+			buf->iova = 0;
+			dma_unmap_sgtable(buf->dev, sgt, buf->dma_dir, DMA_ATTR_SKIP_CPU_SYNC);
+			goto userptr_fail_map;
+		}
+	}
+#endif
+
 	return buf;
 
 userptr_fail_map:
@@ -286,6 +303,12 @@ static void vb2_dma_sg_put_userptr(void *buf_priv)
 
 	dprintk(1, "%s: Releasing userspace buffer of %d pages\n",
 	       __func__, buf->num_pages);
+#ifdef CONFIG_EXYNOS_IOVMM
+	if (buf->iova) {
+		iovmm_unmap(buf->dev, buf->iova);
+		buf->iova = 0;
+	}
+#endif
 	dma_unmap_sgtable(buf->dev, sgt, buf->dma_dir, DMA_ATTR_SKIP_CPU_SYNC);
 	if (buf->vaddr)
 		vm_unmap_ram(buf->vaddr, buf->num_pages);

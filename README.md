@@ -45,8 +45,9 @@
 | **Vibration / Haptics** | `cs40l2x` (`16-0040`) + `sec_vibrator` + `timed_output` | ✅ **Live (`r84`)** | `IVibrator/default` bound, linear haptic motor working |
 | **Sensors (SensorHub SSP/BBD)** | `drivers/sensorhub/brcm/` (`BCM4775` SPI + `CONFIG_GPIO_SYSFS`) | ✅ **Live (`r86`)** | 33 h/w sensors (`LSM6DSO` accel/gyro, `AK09916C` mag, `LPS22H` baro, `TMD4907` light/prox), `RC:0 EC:0` |
 | **Root (KernelSU-Next + ReZygisk)** | `KernelSU-Next` dev (`v3.4.2`) + ReZygisk | ✅ **Live (`r75`)** | Full root ADB & app management working |
-| **Camera (`fimc-is2` + SMFC + GDC)** | `fimc-is2` (DDK + RTA + OIS MCU) + `s2mpb02` + `s2mpb03` + `smfc` (`/dev/video12`) + `camerapp-gdc` | 🧪 **WIP (`r91`)** | DDK & RTA execute cleanly on 5.10 (preemptible `fpsimd_get/put` + `__setup` memblock), 5 cameras registered in `media.camera`, debugging final capture pipeline |
-| **SuSFS v2.4.0 + Cleanup + ThinLTO** | `susfs4ksu` + debug cleanup + ThinLTO | 📋 **Planned** | Final release polish after Camera capture verification |
+| **2D Graphics (`Exynos G2D` + `Scaler`)** | `drivers/gpu/exynos/g2d/` (`/dev/g2d`) + `exynos/scaler` (`/dev/video50`, `/dev/m2m1shot_scaler0`) | ✅ **Live (`r100`)** | Real `iovmm_map`/`unmap` SysMMU support, V4L2 crop ioctls fixed for `libacryl`/`ExynosHWC` |
+| **Camera (`fimc-is2` + SMFC + GDC + OIS)** | `fimc-is2` (DDK + RTA + OIS MCU) + `s2mpb02`/`03` + `smfc` (`/dev/video12`) + `camerapp-gdc` | ✅ **Live (`r104`)** | Live viewfinder (DPU20 DPP fix), rear lenses (`0.5x/1x/2x/4x`), and real photo capture working (`smfc` `is_multiplanar` + `vb2-dma-sg` IOVMM) |
+| **SuSFS v2.4.0 + Cleanup + ThinLTO** | `susfs4ksu` + debug cleanup + ThinLTO | 📋 **Planned** | Final release polish after audio/camcorder & timeout checks |
 
 ---
 

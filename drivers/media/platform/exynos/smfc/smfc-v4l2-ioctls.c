@@ -726,6 +726,7 @@ static int smfc_v4l2_prepare_s_fmt(struct smfc_ctx *ctx,
 
 	/* reset the buf type of vq with the given buf type */
 	thisvq->type = type;
+	thisvq->is_multiplanar = V4L2_TYPE_IS_MULTIPLANAR(thisvq->type);
 
 	return 0;
 }
@@ -788,6 +789,7 @@ static int smfc_v4l2_s_fmt_mplane(struct file *filp, void *fh,
 		 * smfc_v4l2_prepare_s_fmt()
 		 */
 		othervq->type = v4l2_to_multiplane_type(othervq->type);
+		othervq->is_multiplanar = V4L2_TYPE_IS_MULTIPLANAR(othervq->type);
 	}
 
 	return 0;
@@ -934,6 +936,8 @@ const struct v4l2_ioctl_ops smfc_v4l2_ioctl_ops = {
 	.vidioc_s_fmt_vid_out		= smfc_v4l2_s_fmt,
 	.vidioc_s_fmt_vid_cap_mplane	= smfc_v4l2_s_fmt_mplane,
 	.vidioc_s_fmt_vid_out_mplane	= smfc_v4l2_s_fmt_mplane,
+	.vidioc_cropcap			= smfc_v4l2_cropcap,
+	.vidioc_s_crop			= smfc_v4l2_s_crop,
 
 	.vidioc_reqbufs			= v4l2_m2m_ioctl_reqbufs,
 	.vidioc_querybuf		= v4l2_m2m_ioctl_querybuf,

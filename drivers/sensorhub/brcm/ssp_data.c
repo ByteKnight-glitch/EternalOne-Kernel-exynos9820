@@ -932,10 +932,10 @@ int parse_dataframe(struct ssp_data *data, char *pchRcvDataFrame, int iLength)
 		data->pktErrCnt = 0;
 	return SUCCESS;
 error_return:
-	pr_err("[SSP] %s err Inst 0x%02x\n", __func__, msg_inst);
+	pr_err_ratelimited("[SSP] %s err Inst 0x%02x\n", __func__, msg_inst);
 	data->pktErrCnt++;
 	if (data->pktErrCnt >= 2) {
-		pr_err("[SSP] %s packet is polluted\n", __func__);
+		pr_err_ratelimited("[SSP] %s packet is polluted\n", __func__);
 		data->mcuAbnormal = true;
 		data->pktErrCnt = 0;
 		data->errorCount++;
