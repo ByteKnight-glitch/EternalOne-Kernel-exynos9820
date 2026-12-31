@@ -15,7 +15,7 @@
 | :--- | :--- | :--- | :--- |
 | **`oneui9`** *(current)* | One UI 9.0 (Android 17) | **Default** / Stable | Main branch — Android 17 BPF backports + `sidex15/KernelSU-Next` (`legacy-susfs-v2`) + Note 10 CI |
 | [`oneui9-susfs`](https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/tree/oneui9-susfs) | One UI 9.0 (Android 17) | WIP | SuSFS v2 kernel-side integration for Linux 4.14 |
-| [`5.10-gki-research`](https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/tree/5.10-gki-research) | One UI 9.0 (Android 17) | **Active / Live Boot** | Live-booting Linux `5.10.276` GKI 2.0 forward-port for Exynos 9825 (`d2s`) — Display, GPU, Touch/DT2W, S-Pen, QBT2000 Fingerprint, USB ADB, BT/BLE, MFC, CPUFreq/Devfreq/Thermal |
+| [`5.10-gki-research`](https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/tree/5.10-gki-research) | One UI 9.0 (Android 17) | **Active / Live (`r108`)** | Full Linux `5.10.276` GKI 2.0 forward-port for Exynos 9825 (`d2s`) — Display, GPU, Touch/DT2W, S-Pen, QBT2000 FP, USB ADB, BT/BLE, Wi-Fi 6, Modem, Audio + VDMA, Camera (`fimc-is2`/SMFC/GDC/OIS), Vibration (`CS40L2X`), 33 Sensors (`SSP/BBD`), G2D/Scaler, `ksmbd` Storage Share, `KernelSU-Next` + `SuSFS v2.4.0` + ThinLTO |
 | [`oneui8.5`](https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/tree/oneui8.5) | One UI 8.5 (Android 16) | Legacy / Stable | Previous `Eternal-One-v1` base kernel for Exynos 9825 (Galaxy Note 10) |
 
 ## Supported Note 10 (Exynos 9825) Models in CI
