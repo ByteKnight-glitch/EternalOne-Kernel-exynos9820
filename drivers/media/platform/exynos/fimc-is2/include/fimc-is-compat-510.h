@@ -47,19 +47,8 @@ static inline void do_gettimeofday(struct timeval *tv)
 #define IRQF_GIC_MULTI_TARGET 0
 #endif
 
-/* FPSIMD helpers for Samsung DDK/RTA binary libraries */
-static inline void fpsimd_set_task_using(struct task_struct *t) { (void)t; }
-static inline void fpsimd_clr_task_using(struct task_struct *t) { (void)t; }
-static inline void fpsimd_get(void)
-{
-	if (!in_interrupt() && may_use_simd())
-		kernel_neon_begin();
-}
-static inline void fpsimd_put(void)
-{
-	if (!in_interrupt() && may_use_simd())
-		kernel_neon_end();
-}
+/* Preemptible FPSIMD helpers from arch/arm64/kernel/fpsimd.c */
+#include <asm/fpsimd.h>
 
 
 #include <linux/pinctrl/consumer.h>

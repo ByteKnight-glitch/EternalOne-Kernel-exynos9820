@@ -134,6 +134,11 @@ struct cpu_context {
 	unsigned long pc;
 };
 
+struct fpsimd_kernel_state {
+	struct user_fpsimd_state st;
+	atomic_t depth;
+};
+
 struct thread_struct {
 	struct cpu_context	cpu_context;	/* cpu context */
 
@@ -150,6 +155,7 @@ struct thread_struct {
 
 	ANDROID_VENDOR_DATA(1);
 
+	struct fpsimd_kernel_state fpsimd_kernel_state;
 	unsigned int		fpsimd_cpu;
 	void			*sve_state;	/* SVE registers, if any */
 	unsigned int		sve_vl;		/* SVE vector length */

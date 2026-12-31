@@ -769,7 +769,7 @@ static int __init fimc_is_lib_mem_alloc(char *str)
 	fimc_is_lib_vm.addr = (void *)addr;
 	fimc_is_lib_vm.size = LIB_SIZE;
 
-	probe_info("fimc-is library memory: 0x%lx\n", addr);
+	probe_info("fimc-is library memory: va=0x%lx pa=%pa size=0x%lx\n", addr, &fimc_is_lib_vm.phys_addr, fimc_is_lib_vm.size);
 
 	fimc_is_heap_vm.addr = (void *)HEAP_START;
 	fimc_is_heap_vm.size = HEAP_SIZE;
@@ -785,7 +785,7 @@ static int __init fimc_is_lib_mem_alloc(char *str)
 
 	return 0;
 }
-early_param("reserve-fimc", fimc_is_lib_mem_alloc);
+__setup("reserve-fimc=", fimc_is_lib_mem_alloc);
 #endif
 
 static int fimc_is_lib_mem_map(void)

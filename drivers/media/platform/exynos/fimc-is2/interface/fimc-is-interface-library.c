@@ -2354,9 +2354,7 @@ int fimc_is_load_ddk_bin(int loadType)
 
 	gPtr_lib_support.log_ptr = 0;
 	set_os_system_funcs(os_system_funcs);
-	/* TEMP r82: skip DDK blob execution (triggers EL2/VMM panic 0x88EE) to verify system + audio stability */
-	info_lib("TEMP r82: skipping DDK start_up at 0x%lx", lib_isp);
-	return -ENODEV;
+	flush_icache_range(lib_isp, lib_isp + DDK_LIB_SIZE);
 	/* call start_up function for DDK binary */
 #ifdef ENABLE_FPSIMD_FOR_USER
 	fpsimd_get();
@@ -2511,9 +2509,7 @@ int fimc_is_load_rta_bin(int loadType)
 	release_binary(&bin);
 
 	set_os_system_funcs_for_rta(os_system_funcs);
-	/* TEMP r83: skip RTA blob execution (triggers EL2/VMM panic 0x88EE) */
-	info_lib("TEMP r83: skipping RTA start_up at 0x%lx", lib_rta);
-	return -ENODEV;
+	flush_icache_range(lib_rta, lib_rta + RTA_LIB_SIZE);
 	/* call start_up function for RTA binary */
 #ifdef ENABLE_FPSIMD_FOR_USER
 	fpsimd_get();

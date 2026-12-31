@@ -391,6 +391,7 @@ int copy_thread(unsigned long clone_flags, unsigned long stack_start,
 	 * registers for p.
 	 */
 	fpsimd_flush_task_state(p);
+	atomic_set(&p->thread.fpsimd_kernel_state.depth, 0);
 
 	ptrauth_thread_init_kernel(p);
 

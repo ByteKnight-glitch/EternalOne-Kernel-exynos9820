@@ -992,6 +992,8 @@ void do_fpsimd_exc(unsigned int esr, struct pt_regs *regs)
 		       current);
 }
 
+static void fpsimd_flush_cpu_state(void);
+
 void fpsimd_thread_switch(struct task_struct *next)
 {
 	bool wrong_task, wrong_cpu;
@@ -1003,6 +1005,14 @@ void fpsimd_thread_switch(struct task_struct *next)
 
 	/* Save unsaved fpsimd state, if any: */
 	fpsimd_save();
+
+	if (atomic_read(&current->thread.fpsimd_kernel_state.depth))
+		fpsimd_save_state(&current->thread.fpsimd_kernel_state.st);
+
+	if (atomic_read(&next->thread.fpsimd_kernel_state.depth)) {
+		fpsimd_load_state(&next->thread.fpsimd_kernel_state.st);
+		fpsimd_flush_cpu_state();
+	}
 
 	/*
 	 * Fix up TIF_FOREIGN_FPSTATE to correctly describe next's
@@ -1299,6 +1309,44 @@ void kernel_neon_end(void)
 	put_cpu_fpsimd_context();
 }
 EXPORT_SYMBOL(kernel_neon_end);
+
+void fpsimd_set_task_using(struct task_struct *t)
+{
+	atomic_set(&t->thread.fpsimd_kernel_state.depth, 1);
+}
+EXPORT_SYMBOL(fpsimd_set_task_using);
+
+void fpsimd_clr_task_using(struct task_struct *t)
+{
+	atomic_set(&t->thread.fpsimd_kernel_state.depth, 0);
+}
+EXPORT_SYMBOL(fpsimd_clr_task_using);
+
+void fpsimd_get(void)
+{
+	if (in_interrupt() || !system_supports_fpsimd())
+		return;
+
+	if (atomic_inc_return(&current->thread.fpsimd_kernel_state.depth) == 1) {
+		get_cpu_fpsimd_context();
+		fpsimd_save();
+		fpsimd_flush_cpu_state();
+		if (current->mm)
+			set_thread_flag(TIF_FOREIGN_FPSTATE);
+		put_cpu_fpsimd_context();
+	}
+}
+EXPORT_SYMBOL(fpsimd_get);
+
+void fpsimd_put(void)
+{
+	if (in_interrupt() || !system_supports_fpsimd())
+		return;
+
+	if (WARN_ON(atomic_dec_return(&current->thread.fpsimd_kernel_state.depth) < 0))
+		atomic_set(&current->thread.fpsimd_kernel_state.depth, 0);
+}
+EXPORT_SYMBOL(fpsimd_put);
 
 #ifdef CONFIG_EFI
 
