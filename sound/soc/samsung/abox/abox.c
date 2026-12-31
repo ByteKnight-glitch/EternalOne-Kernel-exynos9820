@@ -2804,7 +2804,7 @@ static int samsung_abox_probe(struct platform_device *pdev)
 		return data->iommu_domain ? PTR_ERR(data->iommu_domain) : -ENODEV;
 	}
 
-	ret = iommu_attach_device(data->iommu_domain, dev);
+	ret = iovmm_activate(dev);
 	if (ret < 0) {
 		dev_err(dev, "Unable to attach device to iommu (%d)\n", ret);
 		return ret;

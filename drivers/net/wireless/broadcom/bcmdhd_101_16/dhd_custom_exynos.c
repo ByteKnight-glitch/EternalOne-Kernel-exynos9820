@@ -67,7 +67,7 @@
 #else
 #if defined(CONFIG_SEC_SYSFS)
 #include <linux/sec_sysfs.h>
-#elif defined(CONFIG_DRV_SAMSUNG)
+#else
 #include <linux/sec_class.h>
 #endif /* CONFIG_SEC_SYSFS */
 #endif /* BCMDHD_MODULAR */

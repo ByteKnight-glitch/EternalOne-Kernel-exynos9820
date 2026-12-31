@@ -237,3 +237,20 @@ config SND_SOC_SAMSUNG_MIDAS_WM1811
 
 endif #SND_SOC_SAMSUNG
 source "sound/soc/samsung/abox/Kconfig"
+
+config SND_SOC_SAMSUNG_MAILBOX
+	bool "Samsung Exynos VTS Mailbox"
+	select GENERIC_IRQ_CHIP
+	default y
+
+config SND_SOC_SAMSUNG_VTS
+	bool "Samsung Exynos VTS (Voice Trigger Subsystem)"
+	help
+	  Samsung Exynos VTS audio driver.
+
+config SND_SOC_SAMSUNG_D_MADERA
+	tristate "Samsung Exynos9820/9825 Note 10 (d2s) Madera Audio"
+	select SND_SOC_CS47L92
+	select SND_SOC_CS35L41
+	help
+	  ASoC machine driver for Samsung Galaxy Note 10/10+ (d2s) with Madera CS47L93 and CS35L40.

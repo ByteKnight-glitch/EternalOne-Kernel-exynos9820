@@ -1790,3 +1790,9 @@ config SND_SOC_TPA6130A2
 	depends on I2C
 
 endmenu
+
+config SND_SOC_CS35L41
+	tristate "Cirrus Logic CS35L41/CS35L40 CODEC"
+	select SND_SOC_WM_ADSP
+	help
+	  Cirrus Logic CS35L41/CS35L40 smart amplifier ASoC codec.

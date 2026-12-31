@@ -36,11 +36,13 @@
 | **Bluetooth & BLE** | `bcm43xx` + `samsung_exynos` UART + `pcal6524` | ✅ **Live** | `State: ON`, `0 crashes`, BLE active (`/dev/ttySAC1`) |
 | **Hardware Video Codec (MFC)** | `exynos/mfc` (`/dev/video6..11`) | ✅ **Live** | All 6 V4L2 decoder/encoder nodes registered |
 | **CPUFreq / Devfreq / Thermal** | `exynos-acme` + `acpm_dvfs` + `fvmap` + `exynos-tmu` | ✅ **Live** | 3 CPU clusters (`schedutil`), 10 devfreq buses, 7 TMU zones |
-| **Exynos UFC (`sdhms`) & SPI Bus** | `exynos-ufc` + `spi-s3c64xx-exynos` | 🧪 **In Testing (`r53`)** | Exposes `/sys/power/cpufreq_table` & 6 SPI buses |
-| **Wi-Fi (`BCM4375`)** | `bcmdhd_101_16` + `pcie-exynos-host-v0` | 🧪 **In Testing (`r53`)** | Exynos 9825 PCIe0 RC ported to 5.10 DWC |
-| **Cellular Modem (`S5000AP`)** | `mcu_ipc` + `shm_ipc` + `modem_v1` | 🧪 **In Testing (`r53`)** | Init order & SRAM `ioremap_wc` + `CP_PKTPROC`/`DIT` fixed |
-| **Audio** | `abox` (`0x1E00000`) + `cs47l93` + `cs35l41` + `d_madera` | 🚧 **WIP (`r54`)** | `abox` & `madera` base bound; `cs35l41` + `d_madera` next |
-| **Camera (Phase 4C)** | `fimc-is2` + CIS sensors | 📋 **Planned** | Next after Audio & `exynos_pm_qos` |
+| **Real Exynos PM QoS** | `drivers/soc/samsung/exynos_pm_qos.c` | ✅ **Live** | Honors DPU `MIF`/`INT`/`DISP` floors (`1794`/`534`/`400 MHz`), fixes display stripes |
+| **Exynos UFC (`sdhms`) & TZ-Safe SPI** | `exynos-ufc` + `spi-s3c64xx-exynos` | ✅ **Live** | `sdhms` `0 crashes`; TZ-protected SPI-1 (FP) & SPI-7 (eSE) skipped safely |
+| **Cellular Modem (`S5000AP`)** | `mcu_ipc` + `shm_ipc` + `modem_v1` | ✅ **Live** | Baseband `N975FXXS9HWG9`, `cpboot-daemon`, `ril-daemon`, `cass` running |
+| **Wi-Fi 6 (`BCM4375`)** | `bcmdhd_101_16` + `pcie-exynos-host-v0` + `dhd_custom_exynos` | ✅ **Live** | PCIe0 `0000:01:00.0`, `wlan0`/`swlan0`/`p2p0`, FW `18.41.117` via `ueventd` |
+| **Reboot / Recovery / Power-Off** | `exynos9820-reboot.c` (PMU `INFORM2/3` + `SWRESET`/`PS_HOLD`) | ✅ **Live** | `adb reboot recovery`, normal reboot, and power-off working (`5.10.237-android12-9-31999025-abN975FXXU9HXJ1`) |
+| **Full Audio** | `abox` (`CMA 64MB`, `iovmm_activate`) + `cs47l93` + `cs35l41` + `vts` + `d_madera` | 🧪 **In Testing (`r62`)** | `cs35l41`, `cs47l92`, `vts`, `abox-gic` bound; `abox` SysMMU attach fixed in `r62` |
+| **Camera (Phase 4C)** | `fimc-is2` + CIS sensors | 📋 **Planned** | Next after Audio confirmation |
 | **Root (GKI 2.0 LKM + SuSFS)** | `KernelSU-Next` GKI 5.10 LKM + `susfs4ksu` | 📋 **Planned** | KMI preserved for official GKI 5.10 LKM support |
 
 ---

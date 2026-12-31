@@ -233,3 +233,20 @@ Measured directly from the current `EternalOne-Kernel-exynos9820` tree:
   - Ported `spi-s3c64xx-exynos.c` (`samsung,exynos-spi`) for all 6 Exynos SPI buses (`cs47l93` Madera + sensorhub).
   - Ported Exynos 9825 PCIe0 RC (`pcie-exynos-host-v0.c` + `pci-exynos9820_cal.c`) to 5.10 DWC API for `BCM4375` Wi-Fi (`bcmdhd_101_16`).
   - Fixed `mcu_ipc` before `modem_v1` init order in `drivers/misc/Makefile`, `shm_request_region()` SRAM `ioremap_wc` + `kvmalloc`, and enabled `CP_PKTPROC` / `CP_DIT` / `MODEM_IF_QOS`.
+
+### Live Hardware Milestones `r56`–`r62` (2026-12-30)
+- **`r56` — Real KMI-Safe `exynos_pm_qos` + `exynos-ufc` (`sdhms`):**
+  - Replaced no-op stubs with real `drivers/soc/samsung/exynos_pm_qos.c` using GKI `struct pm_qos_request` (`plist_node` + deferred `blocking_notifier_call_chain`), honoring DPU `MIF`/`INT`/`DISP` bandwidth floors to eliminate display underrun stripes.
+  - Ported `drivers/cpufreq/exynos-ufc.c` (`CONFIG_ARM_EXYNOS_UFC=y`); `com.sec.android.sdhms` now runs with `0 crashes`.
+- **`r57` — Cellular Modem (`S5000AP`) + TZ-Safe SPI + PCIe0 RC:**
+  - Fixed `drivers/spi/Makefile` TrustZone protection flags (`-DENABLE_SENSORS_FPRINT_SECURE -DCONFIG_SENSORS_FP_SPI_NUMBER=1 -DCONFIG_ESE_SECURE -DCONFIG_ESE_SECURE_SPI_PORT=7`), eliminating TZPC hardware abort on boot while binding `spi0.0`, `spi2.0` (`madera`), `spi3.0`, `spi17.0`.
+  - Fixed `mcu_ipc` before `modem_v1` link order and `shm_request_region()` (`ioremap_wc` for APM SRAM + `kvmalloc`); verified baseband `N975FXXS9HWG9`, `cpboot-daemon`, `ril-daemon`, and `cass` running live.
+  - Fixed Exynos 9825 PCIe0 RC (`13ed0000.pcie0`) link-down & DBI clock guards (`0000:00:00.0` enumerated).
+- **`r58`–`r59` — Wi-Fi 6 (`BCM4375`) 100% Live:**
+  - Enabled `dhd_custom_exynos.o` & `dhd_custom_memprealloc.o` in `drivers/net/wireless/broadcom/Makefile` and guarded weak stubs in `exynos9820-phase2-glue.c` (`0000:01:00.0`, `wlan0`, `swlan0`, `p2p0` registered).
+  - Enabled `CONFIG_FW_LOADER_USER_HELPER_FALLBACK=y` so `request_firmware("bcmdhd_sta.bin")` loads via Android `ueventd`; verified live Wi-Fi (`Driver 101.16.89`, `FW 18.41.117`, `Chip 4375 Rev 5`).
+- **`r60`–`r62` — Exynos/Samsung Reboot Fix + Full Audio Port + GKI Release String:**
+  - Added `drivers/soc/samsung/exynos9820-reboot.c` (`register_restart_handler` prio 255 + `EXYNOS_PMU_INFORM2/3` + ACPM + `SWRESET`/`PS_HOLD`); verified `adb reboot recovery` live.
+  - Set GKI kernel release string to `5.10.237-android12-9-31999025-abN975FXXU9HXJ1` (`.scmversion`, `SUBLEVEL=237`, `CONFIG_LOCALVERSION`).
+  - Ported `CS35L41`/`CS35L40` MFD + codec, `VTS` + `mailbox`, and `d_madera` ASoC machine driver to Linux 5.10 (`snd_soc_component` + `SND_SOC_DAILINK_DEFS`).
+  - Increased `CONFIG_CMA_SIZE_MBYTES=64` (`ABOX_DRAM=0x1C00000`) and fixed `abox.c` `iommu_attach_device` → `iovmm_activate(dev)` in `r62`.

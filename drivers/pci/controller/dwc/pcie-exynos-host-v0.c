@@ -1822,6 +1822,13 @@ static int exynos_pcie_other_pci_read(struct pci_bus *bus, unsigned int devfn,
 				      int where, int size, u32 *val)
 {
 	struct pcie_port *pp = bus->sysdata;
+	struct dw_pcie *pci = to_dw_pcie_from_pp(pp);
+
+	if (!exynos_pcie_link_up(pci) ||
+	    (bus->parent == pp->bridge->bus && PCI_SLOT(devfn) > 0)) {
+		*val = ~0U;
+		return PCIBIOS_DEVICE_NOT_FOUND;
+	}
 	return exynos_pcie_rd_other_conf(pp, bus, devfn, where, size, val);
 }
 
@@ -1829,6 +1836,11 @@ static int exynos_pcie_other_pci_write(struct pci_bus *bus, unsigned int devfn,
 				       int where, int size, u32 val)
 {
 	struct pcie_port *pp = bus->sysdata;
+	struct dw_pcie *pci = to_dw_pcie_from_pp(pp);
+
+	if (!exynos_pcie_link_up(pci) ||
+	    (bus->parent == pp->bridge->bus && PCI_SLOT(devfn) > 0))
+		return PCIBIOS_DEVICE_NOT_FOUND;
 	return exynos_pcie_wr_other_conf(pp, bus, devfn, where, size, val);
 }
 
@@ -1856,8 +1868,16 @@ static int exynos_pcie_host_init(struct pcie_port *pp)
 		pp->bridge->child_ops = &exynos_other_pcie_ops;
 	}
 
-	/* Setup RC to avoid initialization fail in PCIe stack */
-	dw_pcie_setup_rc(pp);
+	/* Setup RC with clocks enabled if link is not yet up (avoid DBI bus abort) */
+	if (exynos_pcie->state != STATE_LINK_UP) {
+		exynos_pcie_clock_enable(pp, PCIE_ENABLE_CLOCK);
+		exynos_pcie_phy_clock_enable(pp, PCIE_ENABLE_CLOCK);
+		dw_pcie_setup_rc(pp);
+		exynos_pcie_phy_clock_enable(pp, PCIE_DISABLE_CLOCK);
+		exynos_pcie_clock_enable(pp, PCIE_DISABLE_CLOCK);
+	} else {
+		dw_pcie_setup_rc(pp);
+	}
 	return 0;
 }
 

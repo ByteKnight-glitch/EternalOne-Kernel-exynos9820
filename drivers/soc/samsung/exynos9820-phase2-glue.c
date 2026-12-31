@@ -133,12 +133,14 @@ int __weak exynos_pcie_deregister_event(void *reg) { return 0; }
 EXPORT_SYMBOL(exynos_pcie_deregister_event);
 #endif
 
+#ifndef CONFIG_BCM4375
 struct resource dhd_wlan_resources __weak;
 EXPORT_SYMBOL(dhd_wlan_resources);
 struct wifi_platform_data dhd_wlan_control __weak;
 EXPORT_SYMBOL(dhd_wlan_control);
 int __weak dhd_get_wlan_oob_gpio(void) { return -1; }
 EXPORT_SYMBOL(dhd_get_wlan_oob_gpio);
+#endif
 
 
 int exynos_pm_register_notifier(struct notifier_block *nb)
