@@ -1728,8 +1728,8 @@ static int decon_set_win_buffer(struct decon_device *decon,
 	if (ret)
 		goto err;
 
-	if (config->acq_fence >= 0) {
-		/* fence is managed by buffer not plane */
+	if (config->acq_fence >= 3) {
+		/* fence is managed by buffer not plane; ignore invalid stdio fds 0..2 */
 #if defined(CONFIG_SUPPORT_LEGACY_FENCE)
 		fence = sync_file_fdget(config->acq_fence);
 #else
