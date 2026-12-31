@@ -194,3 +194,5 @@ obj-$(CONFIG_BATTERY_SAMSUNG_V2) += battery_v2/
 obj-$(CONFIG_SENSORS_FINGERPRINT)	+= fingerprint/
 
 obj-$(CONFIG_KSU) += kernelsu/
+
+obj-y += vibrator/
