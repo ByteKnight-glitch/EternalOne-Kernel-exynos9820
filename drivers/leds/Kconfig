@@ -934,3 +934,9 @@ comment "LED Triggers"
 source "drivers/leds/trigger/Kconfig"
 
 endif # NEW_LEDS
+
+config LEDS_S2MPB02
+	bool "LED Support for Samsung S2MPB02"
+	depends on LEDS_CLASS && MFD_S2MPB02
+	help
+	  Samsung S2MPB02 camera flash LED driver.

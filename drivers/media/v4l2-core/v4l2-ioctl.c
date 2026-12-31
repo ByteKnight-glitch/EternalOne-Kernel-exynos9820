@@ -2415,6 +2415,8 @@ static int v4l_g_crop(const struct v4l2_ioctl_ops *ops,
 		.type = p->type,
 	};
 	int ret;
+	if (ops->vidioc_g_crop)
+		return ops->vidioc_g_crop(file, fh, arg);
 
 	/* simulate capture crop using selection api */
 
@@ -2445,6 +2447,8 @@ static int v4l_s_crop(const struct v4l2_ioctl_ops *ops,
 		.type = p->type,
 		.r = p->c,
 	};
+	if (ops->vidioc_s_crop)
+		return ops->vidioc_s_crop(file, fh, arg);
 
 	/* simulate capture crop using selection api */
 
@@ -2468,6 +2472,8 @@ static int v4l_cropcap(const struct v4l2_ioctl_ops *ops,
 	struct v4l2_cropcap *p = arg;
 	struct v4l2_selection s = { .type = p->type };
 	int ret = 0;
+	if (ops->vidioc_cropcap)
+		return ops->vidioc_cropcap(file, fh, arg);
 
 	/* setting trivial pixelaspect */
 	p->pixelaspect.numerator = 1;

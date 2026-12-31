@@ -2206,3 +2206,11 @@ config MFD_CS35L41_SPI
 	bool "Cirrus Logic CS35L41/CS35L40 SPI"
 	depends on MFD_CS35L41 && SPI_MASTER
 	default n
+
+config MFD_S2MPB02
+	bool "Samsung S2MPB02 Camera Sub-PMIC"
+	depends on I2C=y
+	select MFD_CORE
+	select IRQ_DOMAIN
+	help
+	  Samsung S2MPB02 Camera Sub-PMIC support.

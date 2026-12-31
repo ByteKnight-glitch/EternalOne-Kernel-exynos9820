@@ -1943,14 +1943,18 @@ static int abox_rdma_new(struct snd_soc_component *__cmpnt, struct snd_soc_pcm_r
 
 static void abox_rdma_free(struct snd_soc_component *__cmpnt, struct snd_pcm *pcm)
 {
-	struct snd_soc_pcm_runtime *runtime = pcm->private_data;
-	struct snd_soc_component *platform = abox_rtd_to_cmpnt(runtime);
-	struct device *dev = platform->dev;
-	struct abox_platform_data *data = dev_get_drvdata(dev);
-	struct device *dev_abox = &data->abox_data->pdev->dev;
-	int id = data->id;
-
+	struct snd_soc_pcm_runtime *runtime = pcm ? pcm->private_data : NULL;
+	struct snd_soc_component *platform = __cmpnt ? __cmpnt : (runtime ? abox_rtd_to_cmpnt(runtime) : NULL);
+	struct device *dev = (platform && platform->dev) ? platform->dev : NULL;
+	struct abox_platform_data *data = dev ? dev_get_drvdata(dev) : NULL;
+	struct device *dev_abox;
+	int id;
 	int ret = 0;
+
+	if (!data || !data->abox_data)
+		return;
+	dev_abox = &data->abox_data->pdev->dev;
+	id = data->id;
 
 	if (data->buf_type == BUFFER_TYPE_ION) {
 		ret = abox_ion_free(data);

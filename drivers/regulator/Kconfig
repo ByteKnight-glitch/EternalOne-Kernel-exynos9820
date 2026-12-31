@@ -1310,3 +1310,9 @@ config REGULATOR_S2MPS20
 	depends on MFD_S2MPS20
 	help
 	  Voltage regulator driver for S2MPS20 PMIC.
+
+config REGULATOR_S2MPB02
+	bool "Samsung S2MPB02 Regulator"
+	depends on MFD_S2MPB02
+	help
+	  Samsung S2MPB02 regulator driver.

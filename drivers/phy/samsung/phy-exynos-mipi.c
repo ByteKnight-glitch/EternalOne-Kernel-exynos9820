@@ -720,6 +720,7 @@ static struct phy_ops exynos_mipi_phy_ops = {
 	.init		= exynos_mipi_phy_init,
 	.power_on	= exynos_mipi_phy_power_on,
 	.power_off	= exynos_mipi_phy_power_off,
+	.set		= exynos_mipi_phy_set,
 	.owner		= THIS_MODULE,
 };
 

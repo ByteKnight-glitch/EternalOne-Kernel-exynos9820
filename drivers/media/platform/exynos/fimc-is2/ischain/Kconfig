@@ -1,0 +1,192 @@
+config EXYNOS_FIMC_IS
+        bool "Use FIMC-IS"
+        depends on VIDEO_EXYNOS_FIMC_IS2
+        default y
+        help
+          This config abstracts driver source folder.
+
+choice
+	prompt "Select FIMC-IS Version"
+	depends on EXYNOS_FIMC_IS
+	help
+	  Select FIMC-IS Version.
+
+config FIMC_IS_V5_2_0
+	bool "Use fimc-is v5.2.0"
+	depends on SOC_EXYNOS8895
+	select EXYNOS_DEVICE_MIPI_CSIS_VER2 if !USE_SENSOR_GROUP
+	select EXYNOS_DEVICE_MIPI_CSIS_VER3 if USE_SENSOR_GROUP
+	select CSIS_V5_0
+	select EXYNOS_FIMC_BNS
+	select FIMC_BNS_V4_20_0
+	select CAMERA_CIS_SELECT
+	select CAMERA_ACT_SELECT
+	select CAMERA_FLASH_SELECT
+	select USE_DIRECT_IS_CONTROL
+	select CAMERA_MC_SCALER_VER2_USE
+	select MC_SCALER_V3_0
+	select USE_HW_API_COMMON
+	help
+	  fimc-is version 5.2.0
+
+config FIMC_IS_V4_3_0
+	bool "Use fimc-is v4.3.0"
+	depends on SOC_EXYNOS8890
+	select EXYNOS_DEVICE_MIPI_CSIS_VER2 if !USE_SENSOR_GROUP
+	select EXYNOS_DEVICE_MIPI_CSIS_VER3 if USE_SENSOR_GROUP
+	select CSIS_V4_1
+	select EXYNOS_FIMC_BNS
+	select FIMC_BNS_V4_20_0
+	select CAMERA_CIS_SELECT
+	select CAMERA_ACT_SELECT
+	select CAMERA_FLASH_SELECT
+	select USE_DIRECT_IS_CONTROL
+	select CAMERA_MC_SCALER_VER2_USE
+	select MC_SCALER_V2_0
+	select USE_HW_API_COMMON
+	help
+	  fimc-is version 4.3.0
+
+config FIMC_IS_V4_0_0
+	bool "Use fimc-is v4.0.0"
+	depends on SOC_EXYNOS7420
+	help
+	  fimc-is version 4.0.0
+
+config FIMC_IS_V3_1_1
+	bool "Use fimc-is v3.1.1"
+	depends on SOC_EXYNOS3475
+	select EXYNOS_DEVICE_MIPI_CSIS_VER1
+	select CSIS_V3_4
+	select CAMERA_CIS_SELECT
+	select CAMERA_ACT_SELECT
+	select CAMERA_FLASH_SELECT
+	select USE_DIRECT_IS_CONTROL
+	select CAMERA_FIMC_SCALER_USE
+	select USE_HW_API_COMMON
+	help
+	  fimc-is version 3.1.1
+
+config FIMC_IS_V3_11_0
+	bool "Use fimc-is v3.11.0"
+	depends on SOC_EXYNOS7870
+	select EXYNOS_DEVICE_MIPI_CSIS_VER2
+	select CSIS_V4_1
+	select EXYNOS_FIMC_BNS
+	select FIMC_BNS_V4_10_0
+	select CAMERA_CIS_SELECT
+	select CAMERA_ACT_SELECT
+	select CAMERA_FLASH_SELECT
+	select USE_DIRECT_IS_CONTROL
+	select CAMERA_MC_SCALER_VER1_USE
+	select MC_SCALER_V1_20
+	select USE_HW_API_COMMON
+	help
+	  fimc-is version 3.11.0
+
+config FIMC_IS_V3_20_0
+	bool "Use fimc-is v3.20.0"
+	depends on SOC_EXYNOS7570
+	select EXYNOS_DEVICE_MIPI_CSIS_VER2
+	select CSIS_V4_1
+	select EXYNOS_FIMC_BNS
+	select FIMC_BSC_V1_20_0
+	select CAMERA_CIS_SELECT
+	select CAMERA_ACT_SELECT
+	select CAMERA_FLASH_SELECT
+	select USE_DIRECT_IS_CONTROL
+	select CAMERA_MC_SCALER_VER2_USE
+	select MC_SCALER_V1_22_V1_23
+	select USE_HW_API_COMMON
+	help
+	  fimc-is version 3.20.0
+
+config FIMC_IS_V5_10_0
+	bool "Use fimc-is v5.10.0"
+	depends on SOC_EXYNOS7880
+	select EXYNOS_DEVICE_MIPI_CSIS_VER2
+	select CSIS_V4_1
+	select EXYNOS_FIMC_BNS
+	select FIMC_BNS_V4_10_0
+	select CAMERA_CIS_SELECT
+	select CAMERA_ACT_SELECT
+	select CAMERA_FLASH_SELECT
+	select USE_DIRECT_IS_CONTROL
+	select CAMERA_MC_SCALER_VER2_USE
+	select MC_SCALER_V2_10
+	select USE_HW_API_COMMON
+	help
+	  fimc-is version 5.10.0
+
+config FIMC_IS_V5_15_0
+	bool "Use fimc-is v5.15.0"
+	depends on SOC_EXYNOS7872
+	select EXYNOS_DEVICE_MIPI_CSIS_VER2 if !USE_SENSOR_GROUP
+	select EXYNOS_DEVICE_MIPI_CSIS_VER3 if USE_SENSOR_GROUP
+	select CSIS_V5_0
+	select CAMERA_CIS_SELECT
+	select CAMERA_ACT_SELECT
+	select CAMERA_FLASH_SELECT
+	select USE_DIRECT_IS_CONTROL
+	select CAMERA_MC_SCALER_VER2_USE
+	select MC_SCALER_V3_20
+	select USE_HW_API_COMMON
+	help
+	  fimc-is version 5.15.0
+
+config FIMC_IS_V6_0_0
+	bool "Use fimc-is v6.0.0"
+	depends on SOC_EXYNOS9810
+	select EXYNOS_DEVICE_MIPI_CSIS_VER4
+	select CSIS_V5_1
+	select CAMERA_CIS_SELECT
+	select CAMERA_ACT_SELECT
+	select CAMERA_FLASH_SELECT
+	select CAMERA_PDP
+	select USE_DIRECT_IS_CONTROL
+	select CAMERA_MC_SCALER_VER2_USE
+	select CAMERA_TDNR_VER2_USE
+	select MC_SCALER_V4_0
+	select USE_HW_API_COMMON
+	select DCP_V1_0
+	help
+	  fimc-is version 6.0.0
+
+config FIMC_IS_V6_10_0
+	bool "Use fimc-is v6.10.0"
+	depends on SOC_EXYNOS9610
+	select EXYNOS_DEVICE_MIPI_CSIS_VER4
+	select CSIS_V5_1
+	select CAMERA_CIS_SELECT
+	select CAMERA_ACT_SELECT
+	select CAMERA_FLASH_SELECT
+	select CAMERA_PAFSTAT
+	select USE_DIRECT_IS_CONTROL
+	select CAMERA_MC_SCALER_VER2_USE
+	select CAMERA_TDNR_VER2_USE
+	select MC_SCALER_V4_10
+	select USE_HW_API_COMMON
+	help
+	  fimc-is version 6.10.0
+
+config FIMC_IS_V7_0_0
+	bool "Use fimc-is v7.0.0"
+	depends on SOC_EXYNOS9820
+	select EXYNOS_DEVICE_MIPI_CSIS_VER4
+	select CSIS_V5_2
+	select CAMERA_CIS_SELECT
+	select CAMERA_ACT_SELECT
+	select CAMERA_FLASH_SELECT
+	select CAMERA_PDP
+	select USE_DIRECT_IS_CONTROL
+	select CAMERA_MC_SCALER_VER2_USE
+	select CAMERA_TDNR_VER2_USE
+	select MC_SCALER_V5_0
+	select VRA_V2_0
+	select USE_HW_API_COMMON
+#	select DCP_V1_0
+	help
+	  fimc-is version 7.0.0
+
+
+endchoice

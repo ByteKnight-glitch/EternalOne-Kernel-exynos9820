@@ -397,6 +397,22 @@ int phy_reset(struct phy *phy)
 }
 EXPORT_SYMBOL_GPL(phy_reset);
 
+int phy_set(struct phy *phy, int option, void *info)
+{
+	int ret;
+
+	if (!phy || !phy->ops->set)
+		return 0;
+
+	mutex_lock(&phy->mutex);
+	ret = phy->ops->set(phy, option, info);
+	mutex_unlock(&phy->mutex);
+
+	return ret;
+}
+EXPORT_SYMBOL_GPL(phy_set);
+
+
 /**
  * phy_calibrate() - Tunes the phy hw parameters for current configuration
  * @phy: the phy returned by phy_get()

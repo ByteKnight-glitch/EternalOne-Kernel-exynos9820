@@ -107,6 +107,7 @@ struct phy_ops {
 	int	(*validate)(struct phy *phy, enum phy_mode mode, int submode,
 			    union phy_configure_opts *opts);
 	int	(*reset)(struct phy *phy);
+	int	(*set)(struct phy *phy, int option, void *info);
 	int	(*calibrate)(struct phy *phy);
 	void	(*release)(struct phy *phy);
 	struct module *owner;
@@ -224,6 +225,7 @@ static inline enum phy_mode phy_get_mode(struct phy *phy)
 	return phy->attrs.mode;
 }
 int phy_reset(struct phy *phy);
+int phy_set(struct phy *phy, int option, void *info);
 int phy_calibrate(struct phy *phy);
 static inline int phy_get_bus_width(struct phy *phy)
 {
@@ -350,6 +352,12 @@ static inline enum phy_mode phy_get_mode(struct phy *phy)
 }
 
 static inline int phy_reset(struct phy *phy)
+{
+	if (!phy)
+		return 0;
+	return -ENOSYS;
+}
+static inline int phy_set(struct phy *phy, int option, void *info)
 {
 	if (!phy)
 		return 0;

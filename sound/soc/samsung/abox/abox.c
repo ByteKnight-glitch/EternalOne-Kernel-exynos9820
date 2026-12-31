@@ -2033,15 +2033,10 @@ int abox_register_extra_sound_card(struct device *dev,
 	mutex_lock(&lock);
 	dev_dbg(dev, "%s(%s, %u)\n", __func__, card->name, idx);
 
+	(void)i;
+	if (!card->instantiated)
+		snd_soc_register_card(card);
 	cards[idx] = card;
-
-	for (i = ARRAY_SIZE(cards) - 1; i >= idx; i--)
-		if (cards[i])
-			snd_soc_unregister_card(cards[i]);
-
-	for (i = idx; i < ARRAY_SIZE(cards); i++)
-		if (cards[i])
-			snd_soc_register_card(cards[i]);
 
 	mutex_unlock(&lock);
 	return 0;

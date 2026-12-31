@@ -526,6 +526,7 @@ static const struct snd_kcontrol_new cs35l41_aud_controls[] = {
 	SOC_ENUM("Boost Enable", bst_en_ctl),
 	SOC_SINGLE_EXT("DSP Booted", SND_SOC_NOPM, 0, 1, 0,
 			cs35l41_halo_booted_get, cs35l41_halo_booted_put),
+	WM_ADSP_FW_CONTROL("DSP1", 0),
 	WM_ADSP2_PRELOAD_SWITCH("DSP1", 1),
 };
 
@@ -1783,8 +1784,8 @@ static struct snd_soc_dai_driver cs35l41_dai[] = {
 		.playback = {
 			.stream_name = "AMP Playback",
 			.channels_min = 1,
-			.channels_max = 2,
-			.rates = SNDRV_PCM_RATE_KNOT,
+			.channels_max = 8,
+			.rates = SNDRV_PCM_RATE_8000_192000 | SNDRV_PCM_RATE_KNOT,
 			.formats = CS35L41_RX_FORMATS,
 		},
 		.capture = {
@@ -2056,6 +2057,8 @@ static int cs35l41_dsp_init(struct cs35l41_private *cs35l41)
 	dsp->part = cs35l41->pdata.dsp_part_name;
 	dsp->num = 1;
 	dsp->type = WMFW_HALO;
+	dsp->fw = 9; /* WM_ADSP_FW_SPK_PROT */
+	dsp->lock_regions = 0xFFFFFFFF;
 	dsp->rev = 0;
 	dsp->dev = cs35l41->dev;
 	dsp->regmap = cs35l41->regmap;

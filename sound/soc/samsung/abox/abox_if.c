@@ -537,8 +537,7 @@ static struct snd_soc_dai_driver abox_uaif_dai_drv = {
 	},
 	.ops = &abox_uaif_dai_ops,
 	.symmetric_rates = 1,
-	.symmetric_channels = 1,
-	.symmetric_samplebits = 1,
+	/* Allow asymmetric channels/samplebits (4ch SPKAMP ref capture + 2ch playback on UAIF1) */
 };
 
 static int abox_if_config_get(struct snd_kcontrol *kcontrol,

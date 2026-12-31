@@ -1996,7 +1996,15 @@ static int d_audio_probe(struct platform_device *pdev)
 	}
 
 	for_each_child_of_node(np, dai) {
-		struct snd_soc_dai_link *link = &d_dai[nlink];
+		struct snd_soc_dai_link *link;
+
+#if !IS_ENABLED(CONFIG_SND_SOC_SAMSUNG_DISPLAYPORT)
+		if (!strcmp(dai->name, "dp_audio")) {
+			dev_info(card->dev, "Skipping disabled dp_audio DAI link\n");
+			continue;
+		}
+#endif
+		link = &d_dai[nlink];
 
 		if (!link->name)
 			link->name = dai->name;

@@ -15,11 +15,6 @@
 
 #include "mfc_common.h"
 
-static inline dma_addr_t vb2_dma_sg_plane_dma_addr(struct vb2_buffer *vb, unsigned int plane_no)
-{
-	struct sg_table *sgt = vb2_dma_sg_plane_desc(vb, plane_no);
-	return sgt && sgt->sgl ? sg_dma_address(sgt->sgl) : 0;
-}
 
 
 /* Offset base used to differentiate between CAPTURE and OUTPUT
