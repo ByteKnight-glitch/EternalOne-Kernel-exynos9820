@@ -47,6 +47,7 @@
 | **Root (KernelSU-Next + ReZygisk)** | `KernelSU-Next` dev (`v3.4.2`) + ReZygisk | ✅ **Live (`r75`)** | Full root ADB & app management working |
 | **2D Graphics (`Exynos G2D` + `Scaler`)** | `drivers/gpu/exynos/g2d/` (`/dev/g2d`) + `exynos/scaler` (`/dev/video50`, `/dev/m2m1shot_scaler0`) | ✅ **Live (`r100`)** | Real `iovmm_map`/`unmap` SysMMU support, V4L2 crop ioctls fixed for `libacryl`/`ExynosHWC` |
 | **Camera (`fimc-is2` + SMFC + GDC + OIS)** | `fimc-is2` (DDK + RTA + OIS MCU) + `s2mpb02`/`03` + `smfc` (`/dev/video12`) + `camerapp-gdc` | ✅ **Live (`r104`)** | Live viewfinder (DPU20 DPP fix), rear lenses (`0.5x/1x/2x/4x`), and real photo capture working (`smfc` `is_multiplanar` + `vb2-dma-sg` IOVMM) |
+| **SMB3 Server & Client (Storage Share)** | `fs/ksmbd/` (`CONFIG_SMB_SERVER=y`) + `fs/cifs/` (`CONFIG_CIFS=y`) | ✅ **Built (`r108`)** | Backported `namjaejeon/ksmbd` in-kernel SMB3 server + CIFS client for One UI Storage Share |
 | **SuSFS v2.4.0 + ThinLTO** | `susfs4ksu` `v2.4.0` + `CONFIG_LTO_CLANG_THIN=y` + release cmdline | ✅ **Live (`r106`)** | Full inline SuSFS v2.4.0 hooks with KernelSU-Next, ThinLTO enabled, bring-up log spam cleaned |
 
 ---
