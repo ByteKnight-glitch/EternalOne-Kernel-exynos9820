@@ -4836,3 +4836,19 @@ void module_layout(struct module *mod,
 }
 EXPORT_SYMBOL(module_layout);
 #endif
+
+#ifndef CONFIG_CFI_CLANG
+/*
+ * GKI 2.0 LKM compatibility stubs: allow prebuilt android12-5.10 GKI .ko
+ * modules compiled with Clang CFI to load on non-CFI kernels.
+ */
+void __cfi_slowpath(uint64_t id, void *ptr)
+{
+}
+EXPORT_SYMBOL(__cfi_slowpath);
+
+void __cfi_slowpath_diag(uint64_t id, void *ptr, void *diag)
+{
+}
+EXPORT_SYMBOL(__cfi_slowpath_diag);
+#endif
