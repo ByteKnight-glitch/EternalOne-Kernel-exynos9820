@@ -255,3 +255,8 @@ source "drivers/media/dvb-frontends/Kconfig"
 endmenu
 
 endif # MEDIA_SUPPORT
+
+config MEDIA_M2M1SHOT
+	bool "Samsung One-Shot M2M framework"
+	depends on ARCH_EXYNOS
+	default n

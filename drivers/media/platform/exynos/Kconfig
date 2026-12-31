@@ -31,3 +31,13 @@ config VIDEO_EXYNOS_SMFC
 	default n
 	help
 	  Still MFC(Multi Format Codec) V4L2 Driver for Exynos SoCs.
+
+config VIDEO_EXYNOS_SCALER
+	bool "EXYNOS Scaler Driver"
+	depends on VIDEO_DEV && ARCH_EXYNOS
+	select V4L2_MEM2MEM_DEV
+	select MEDIA_M2M1SHOT
+	select VIDEOBUF2_DMA_SG
+	default n
+	help
+	  This is a v4l2 driver for EXYNOS Scaler (MSCL) device.

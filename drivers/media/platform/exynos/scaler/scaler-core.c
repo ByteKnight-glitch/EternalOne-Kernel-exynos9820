@@ -791,10 +791,9 @@ static int sc_v4l2_querycap(struct file *file, void *fh,
 	strncpy(cap->driver, MODULE_NAME, sizeof(cap->driver) - 1);
 	strncpy(cap->card, MODULE_NAME, sizeof(cap->card) - 1);
 
-	cap->capabilities = V4L2_CAP_STREAMING |
+	cap->device_caps = V4L2_CAP_STREAMING | V4L2_CAP_VIDEO_M2M_MPLANE |
 		V4L2_CAP_VIDEO_CAPTURE_MPLANE | V4L2_CAP_VIDEO_OUTPUT_MPLANE;
-	cap->capabilities |= V4L2_CAP_DEVICE_CAPS;
-	cap->device_caps = V4L2_CAP_FENCES;
+	cap->capabilities = cap->device_caps | V4L2_CAP_DEVICE_CAPS;
 
 	return 0;
 }
@@ -1303,8 +1302,8 @@ static int sc_v4l2_s_crop(struct file *file, void *fh,
 static const struct v4l2_ioctl_ops sc_v4l2_ioctl_ops = {
 	.vidioc_querycap		= sc_v4l2_querycap,
 
-	.vidioc_enum_fmt_vid_cap_mplane	= sc_v4l2_enum_fmt_mplane,
-	.vidioc_enum_fmt_vid_out_mplane	= sc_v4l2_enum_fmt_mplane,
+	.vidioc_enum_fmt_vid_cap	= sc_v4l2_enum_fmt_mplane,
+	.vidioc_enum_fmt_vid_out	= sc_v4l2_enum_fmt_mplane,
 
 	.vidioc_g_fmt_vid_cap_mplane	= sc_v4l2_g_fmt_mplane,
 	.vidioc_g_fmt_vid_out_mplane	= sc_v4l2_g_fmt_mplane,
@@ -2607,9 +2606,9 @@ static void sc_job_finish(struct sc_dev *sc, struct sc_ctx *ctx)
 	spin_unlock_irqrestore(&sc->slock, flags);
 }
 
-static void sc_watchdog(unsigned long arg)
+static void sc_watchdog(struct timer_list *t)
 {
-	struct sc_dev *sc = (struct sc_dev *)arg;
+	struct sc_dev *sc = from_timer(sc, t, wdt.timer);
 	struct sc_ctx *ctx;
 	unsigned long flags;
 
@@ -3208,8 +3207,8 @@ static void sc_m2m_device_run(void *priv)
 	s_frame = &ctx->s_frame;
 	d_frame = &ctx->d_frame;
 
-	sc_get_bufaddr(sc, v4l2_m2m_next_src_buf(ctx->m2m_ctx), s_frame);
-	sc_get_bufaddr(sc, v4l2_m2m_next_dst_buf(ctx->m2m_ctx), d_frame);
+	sc_get_bufaddr(sc, &v4l2_m2m_next_src_buf(ctx->m2m_ctx)->vb2_buf, s_frame);
+	sc_get_bufaddr(sc, &v4l2_m2m_next_dst_buf(ctx->m2m_ctx)->vb2_buf, d_frame);
 
 	sc_add_context_and_run(sc, ctx);
 }
@@ -3266,6 +3265,7 @@ static int sc_register_m2m_device(struct sc_dev *sc, int dev_id)
 	vfd->release	= video_device_release;
 	vfd->lock	= &sc->lock;
 	vfd->vfl_dir	= VFL_DIR_M2M;
+	vfd->device_caps = V4L2_CAP_STREAMING | V4L2_CAP_VIDEO_M2M_MPLANE | V4L2_CAP_VIDEO_CAPTURE_MPLANE | V4L2_CAP_VIDEO_OUTPUT_MPLANE;
 	vfd->v4l2_dev	= v4l2_dev;
 	scnprintf(vfd->name, sizeof(vfd->name), "%s:m2m", MODULE_NAME);
 
@@ -3279,7 +3279,7 @@ static int sc_register_m2m_device(struct sc_dev *sc, int dev_id)
 		goto err_dev_alloc;
 	}
 
-	ret = video_register_device(vfd, VFL_TYPE_GRABBER, 50 + dev_id);
+	ret = video_register_device(vfd, VFL_TYPE_VIDEO, 50 + dev_id);
 	if (ret) {
 		dev_err(sc->dev, "failed to register video device (video%d)\n",
 			50 + dev_id);
@@ -4079,7 +4079,7 @@ static int sc_probe(struct platform_device *pdev)
 	dma_set_mask(&pdev->dev, DMA_BIT_MASK(36));
 
 	atomic_set(&sc->wdt.cnt, 0);
-	setup_timer(&sc->wdt.timer, sc_watchdog, (unsigned long)sc);
+	timer_setup(&sc->wdt.timer, sc_watchdog, 0);
 
 	ret = sc_clk_get(sc);
 	if (ret)
