@@ -180,6 +180,8 @@ void fpsimd_set_task_using(struct task_struct *t);
 void fpsimd_clr_task_using(struct task_struct *t);
 void fpsimd_get(void);
 void fpsimd_put(void);
+void fpsimd_get_isr(void);
+void fpsimd_put_isr(void);
 
 /* For use by EFI runtime services calls only */
 extern void __efi_fpsimd_begin(void);

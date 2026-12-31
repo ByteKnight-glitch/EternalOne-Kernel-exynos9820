@@ -161,12 +161,12 @@ void __iomem *hwfc_rst;
 
 void fimc_is_enter_lib_isr(void)
 {
-	kernel_neon_begin();
+	fpsimd_get_isr();
 }
 
 void fimc_is_exit_lib_isr(void)
 {
-	kernel_neon_end();
+	fpsimd_put_isr();
 }
 
 void fimc_is_hw_group_init(struct fimc_is_group *group)

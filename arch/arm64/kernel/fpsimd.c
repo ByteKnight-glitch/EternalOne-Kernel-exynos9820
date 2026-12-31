@@ -1348,6 +1348,24 @@ void fpsimd_put(void)
 }
 EXPORT_SYMBOL(fpsimd_put);
 
+static DEFINE_PER_CPU(struct user_fpsimd_state, fimc_hardirq_fpsimdstate);
+
+void fpsimd_get_isr(void)
+{
+	if (!system_supports_fpsimd())
+		return;
+	fpsimd_save_state(this_cpu_ptr(&fimc_hardirq_fpsimdstate));
+}
+EXPORT_SYMBOL(fpsimd_get_isr);
+
+void fpsimd_put_isr(void)
+{
+	if (!system_supports_fpsimd())
+		return;
+	fpsimd_load_state(this_cpu_ptr(&fimc_hardirq_fpsimdstate));
+}
+EXPORT_SYMBOL(fpsimd_put_isr);
+
 #ifdef CONFIG_EFI
 
 static DEFINE_PER_CPU(struct user_fpsimd_state, efi_fpsimd_state);

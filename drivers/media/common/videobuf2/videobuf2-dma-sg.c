@@ -20,6 +20,11 @@
 
 #include <media/videobuf2-v4l2.h>
 #include <media/videobuf2-memops.h>
+#ifdef CONFIG_EXYNOS_IOVMM
+#include <linux/iommu.h>
+#include <linux/exynos_iovmm.h>
+#include <linux/ion_exynos.h>
+#endif
 #include <media/videobuf2-dma-sg.h>
 
 static int debug;
@@ -51,6 +56,7 @@ struct vb2_dma_sg_buf {
 	struct vb2_vmarea_handler	handler;
 
 	struct dma_buf_attachment	*db_attach;
+	dma_addr_t			iova;
 };
 
 static void vb2_dma_sg_put(void *buf_priv);
@@ -557,6 +563,23 @@ static int vb2_dma_sg_map_dmabuf(void *mem_priv)
 
 	buf->dma_sgt = sgt;
 	buf->vaddr = NULL;
+#ifdef CONFIG_EXYNOS_IOVMM
+	if (iommu_get_domain_for_dev(buf->dev)) {
+		int ioprot = IOMMU_READ | IOMMU_WRITE;
+
+		if (device_get_dma_attr(buf->dev) == DEV_DMA_COHERENT)
+			ioprot |= IOMMU_CACHE;
+		buf->iova = iovmm_map(buf->dev, sgt->sgl, 0, buf->size,
+				      buf->dma_dir, ioprot);
+		if (IS_ERR_VALUE(buf->iova)) {
+			pr_err("vb2-dma-sg: iovmm_map failed (%ld)\n", (long)buf->iova);
+			buf->iova = 0;
+			dma_buf_unmap_attachment(buf->db_attach, sgt, buf->dma_dir);
+			buf->dma_sgt = NULL;
+			return -ENOMEM;
+		}
+	}
+#endif
 
 	return 0;
 }
@@ -580,6 +603,12 @@ static void vb2_dma_sg_unmap_dmabuf(void *mem_priv)
 		dma_buf_vunmap(buf->db_attach->dmabuf, buf->vaddr);
 		buf->vaddr = NULL;
 	}
+#ifdef CONFIG_EXYNOS_IOVMM
+	if (buf->iova) {
+		iovmm_unmap(buf->dev, buf->iova);
+		buf->iova = 0;
+	}
+#endif
 	dma_buf_unmap_attachment(buf->db_attach, sgt, buf->dma_dir);
 
 	buf->dma_sgt = NULL;
@@ -659,3 +688,20 @@ EXPORT_SYMBOL_GPL(vb2_dma_sg_memops);
 MODULE_DESCRIPTION("dma scatter/gather memory handling routines for videobuf2");
 MODULE_AUTHOR("Andrzej Pietrasiewicz");
 MODULE_LICENSE("GPL");
+
+dma_addr_t vb2_dma_sg_plane_dma_addr(struct vb2_buffer *vb, unsigned int plane_no)
+{
+	struct vb2_dma_sg_buf *buf;
+
+	if (!vb || plane_no >= vb->num_planes)
+		return 0;
+	buf = vb->planes[plane_no].mem_priv;
+	if (!buf)
+		return 0;
+#ifdef CONFIG_EXYNOS_IOVMM
+	if (buf->iova)
+		return buf->iova;
+#endif
+	return buf->dma_sgt && buf->dma_sgt->sgl ? sg_dma_address(buf->dma_sgt->sgl) : 0;
+}
+EXPORT_SYMBOL_GPL(vb2_dma_sg_plane_dma_addr);

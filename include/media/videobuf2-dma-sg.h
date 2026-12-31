@@ -24,10 +24,6 @@ static inline struct sg_table *vb2_dma_sg_plane_desc(
 extern const struct vb2_mem_ops vb2_dma_sg_memops;
 
 
-static inline dma_addr_t vb2_dma_sg_plane_dma_addr(struct vb2_buffer *vb, unsigned int plane_no)
-{
-	struct sg_table *sgt = vb2_dma_sg_plane_desc(vb, plane_no);
-	return sgt && sgt->sgl ? sg_dma_address(sgt->sgl) : 0;
-}
+extern dma_addr_t vb2_dma_sg_plane_dma_addr(struct vb2_buffer *vb, unsigned int plane_no);
 
 #endif
