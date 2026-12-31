@@ -31,7 +31,7 @@
 | **Touchscreen & DT2W** | `sec_ts` (`y771_d`) + Sponge AOT | ✅ **Live** | Multi-touch + Double-Tap-to-Wake working |
 | **S-Pen** | `wacom_w90xx` (`10-0056`) | ✅ **Live** | Hover & stylus input working |
 | **Ultrasonic Fingerprint** | `QBT2000` (`drivers/fingerprint/`) + TEEGRIS | ✅ **Live** | Verified live unlock (`FW 2.0.2.1008`, `HAL deaths: 0`) |
-| **USB 3.1 / ADB** | `dwc3-exynos` + `phy-exynos-usbdrd` + `max77705` | ✅ **Live** | Stable USB 3.1 ADB (`~45 MB/s`) across unlock |
+| **USB 3.1 / ADB** | `dwc3-exynos` + `phy-exynos-usbdrd` + `max77705` | ✅ **Live** | Stable USB 3.1 ADB (`~90 MB/s`) with screen-off keep-alive |
 | **Battery / Power** | `max77705` + `exynos_adc` | ✅ **Live** | Live battery % & temperature reporting |
 | **Bluetooth & BLE** | `bcm43xx` + `samsung_exynos` UART + `pcal6524` | ✅ **Live** | `State: ON`, `0 crashes`, BLE active (`/dev/ttySAC1`) |
 | **Hardware Video Codec (MFC)** | `exynos/mfc` (`/dev/video6..11`) | ✅ **Live** | All 6 V4L2 decoder/encoder nodes registered |
@@ -41,9 +41,12 @@
 | **Cellular Modem (`S5000AP`)** | `mcu_ipc` + `shm_ipc` + `modem_v1` | ✅ **Live** | Baseband `N975FXXS9HWG9`, `cpboot-daemon`, `ril-daemon`, `cass` running |
 | **Wi-Fi 6 (`BCM4375`)** | `bcmdhd_101_16` + `pcie-exynos-host-v0` + `dhd_custom_exynos` | ✅ **Live** | PCIe0 `0000:01:00.0`, `wlan0`/`swlan0`/`p2p0`, FW `18.41.117` via `ueventd` |
 | **Reboot / Recovery / Power-Off** | `exynos9820-reboot.c` (PMU `INFORM2/3` + `SWRESET`/`PS_HOLD`) | ✅ **Live** | `adb reboot recovery`, normal reboot, and power-off working (`5.10.237-android12-9-31999025-abN975FXXU9HXJ1`) |
-| **Full Audio** | `abox` (`CMA 64MB`, `iovmm_activate`) + `cs47l93` + `cs35l41` + `vts` + `d_madera` | 🧪 **In Testing (`r62`)** | `cs35l41`, `cs47l92`, `vts`, `abox-gic` bound; `abox` SysMMU attach fixed in `r62` |
-| **Camera (Phase 4C)** | `fimc-is2` + CIS sensors | 📋 **Planned** | Next after Audio confirmation |
-| **Root (GKI 2.0 LKM + SuSFS)** | `KernelSU-Next` GKI 5.10 LKM + `susfs4ksu` | 📋 **Planned** | KMI preserved for official GKI 5.10 LKM support |
+| **Full Audio (Speakers + Mic)** | `abox` (`Calliope`) + `cs47l92` + dual `cs35l40` + `vts` + `d_madera` | ✅ **Live (`r83`)** | Real DAPM endpoints (`UAIF1 32-bit/4ch/48kHz`), DSP1 `spk-prot.wmfw` booted, stable speaker playback |
+| **Vibration / Haptics** | `cs40l2x` (`16-0040`) + `sec_vibrator` + `timed_output` | ✅ **Live (`r84`)** | `IVibrator/default` bound, linear haptic motor working |
+| **Sensors (SensorHub SSP/BBD)** | `drivers/sensorhub/brcm/` (`BCM4775` SPI + `CONFIG_GPIO_SYSFS`) | ✅ **Live (`r86`)** | 33 h/w sensors (`LSM6DSO` accel/gyro, `AK09916C` mag, `LPS22H` baro, `TMD4907` light/prox), `RC:0 EC:0` |
+| **Root (KernelSU-Next + ReZygisk)** | `KernelSU-Next` dev (`v3.4.2`) + ReZygisk | ✅ **Live (`r75`)** | Full root ADB & app management working |
+| **Camera (`fimc-is2` + SMFC + GDC)** | `fimc-is2` (DDK + RTA + OIS MCU) + `s2mpb02` + `s2mpb03` + `smfc` (`/dev/video12`) + `camerapp-gdc` | 🧪 **WIP (`r91`)** | DDK & RTA execute cleanly on 5.10 (preemptible `fpsimd_get/put` + `__setup` memblock), 5 cameras registered in `media.camera`, debugging final capture pipeline |
+| **SuSFS v2.4.0 + Cleanup + ThinLTO** | `susfs4ksu` + debug cleanup + ThinLTO | 📋 **Planned** | Final release polish after Camera capture verification |
 
 ---
 
