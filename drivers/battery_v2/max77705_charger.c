@@ -1258,6 +1258,17 @@ static int max77705_chg_get_property(struct power_supply *psy,
 		break;
 	case POWER_SUPPLY_PROP_STATUS:
 		val->intval = max77705_get_charger_state(charger);
+#if !defined(CONFIG_CCIC_MAX77705)
+		if (!charger->otg_on && !is_wireless_type(charger->cable_type) &&
+			charger->wqueue &&
+			!max77705_read_reg(charger->i2c, MAX77705_CHG_REG_INT_OK, &reg_data)) {
+			bool vbus_ok = !!(reg_data & MAX77705_CHGIN_OK);
+			bool wired_on = is_wired_type(charger->cable_type);
+
+			if (vbus_ok != wired_on)
+				queue_work(charger->wqueue, &charger->chgin_work);
+		}
+#endif
 		break;
 	case POWER_SUPPLY_PROP_CHARGE_TYPE:
 		if (!charger->is_charging) {
@@ -2183,6 +2194,51 @@ static void max77705_enable_aicl_irq(struct max77705_charger_data *charger)
 	pr_info("%s: enabled(%d)\n", __func__, charger->irq_aicl_enabled);
 }
 
+#if !defined(CONFIG_CCIC_MAX77705)
+static void max77705_sync_vbus_cable(struct max77705_charger_data *charger)
+{
+	struct max77705_dev *max77705;
+	union power_supply_propval value = {0, };
+	u8 chgin_dtls = 0, int_ok = 0, bc_status = 0, cc_status0 = 0;
+	int cable = SEC_BATTERY_CABLE_NONE;
+
+	if (!charger || !charger->i2c || charger->otg_on)
+		return;
+
+	max77705 = dev_get_drvdata(charger->dev->parent);
+
+	max77705_read_reg(charger->i2c, MAX77705_CHG_REG_DETAILS_00, &chgin_dtls);
+	chgin_dtls = (chgin_dtls & MAX77705_CHGIN_DTLS) >> MAX77705_CHGIN_DTLS_SHIFT;
+	max77705_read_reg(charger->i2c, MAX77705_CHG_REG_INT_OK, &int_ok);
+
+	if (max77705 && max77705->muic) {
+		max77705_read_reg(max77705->muic, MAX77705_USBC_REG_BC_STATUS, &bc_status);
+		max77705_read_reg(max77705->muic, MAX77705_USBC_REG_CC_STATUS0, &cc_status0);
+	}
+
+	if ((chgin_dtls == 0x03) || (int_ok & MAX77705_CHGIN_OK)) {
+		u8 chgtyp = bc_status & 0x03;
+		u8 prchgtyp = (bc_status >> 3) & 0x07;
+		u8 ccistat = (cc_status0 >> 4) & 0x03;
+
+		if (chgtyp == 0x03 || prchgtyp != 0 || ccistat >= 2)
+			cable = SEC_BATTERY_CABLE_TA;
+		else if (chgtyp == 0x02)
+			cable = SEC_BATTERY_CABLE_USB_CDP;
+		else
+			cable = SEC_BATTERY_CABLE_USB;
+	}
+
+	if (cable != charger->cable_type && !is_wireless_type(charger->cable_type)) {
+		pr_info("%s: chgin_dtls=0x%x int_ok=0x%x bc=0x%02x cc0=0x%02x cable %d -> %d\n",
+			__func__, chgin_dtls, int_ok, bc_status, cc_status0,
+			charger->cable_type, cable);
+		value.intval = cable;
+		psy_do_property("battery", set, POWER_SUPPLY_PROP_ONLINE, value);
+	}
+}
+#endif
+
 static void max77705_chgin_isr_work(struct work_struct *work)
 {
 	struct max77705_charger_data *charger =
@@ -2256,6 +2312,9 @@ static void max77705_chgin_isr_work(struct work_struct *work)
 			max77705_set_input_current(charger, charger->input_current);
 		}
 	}
+#if !defined(CONFIG_CCIC_MAX77705)
+	max77705_sync_vbus_cable(charger);
+#endif
 	max77705_update_reg(charger->i2c,
 			    MAX77705_CHG_REG_INT_MASK, 0, MAX77705_CHGIN_IM);
 	wake_unlock(&charger->chgin_wake_lock);
@@ -2287,6 +2346,9 @@ static void max77705_chgin_init_work(struct work_struct *work)
 	else
 		max77705_update_reg(charger->i2c, MAX77705_CHG_REG_INT_MASK,
 				0, MAX77705_CHGIN_IM);
+#if !defined(CONFIG_CCIC_MAX77705)
+	max77705_sync_vbus_cable(charger);
+#endif
 }
 
 static void max77705_wc_current_work(struct work_struct *work)
