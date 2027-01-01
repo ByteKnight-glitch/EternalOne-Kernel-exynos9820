@@ -431,92 +431,6 @@ static void madera_set_micbias_info(struct madera *madera)
 	}
 }
 
-
-static void madera_configure_micbias(struct madera *madera)
-{
-	struct device_node *root = madera->dev->of_node;
-	struct device_node *np;
-	char name[12];
-	unsigned int i, child, val, mask, reg;
-	u32 max_uv, disch;
-	int ret;
-
-	if (!root)
-		return;
-
-	for (i = 0; i < madera->num_micbias; ++i) {
-		val = 0;
-		mask = 0;
-		for (child = 0; child < madera->num_childbias[i]; ++child) {
-			snprintf(name, sizeof(name), "MICBIAS%u%c",
-				 i + 1, 'A' + child);
-			np = of_get_child_by_name(root, name);
-			if (!np)
-				continue;
-
-			disch = 0;
-			of_property_read_u32(np, "regulator-active-discharge",
-					     &disch);
-			mask |= MADERA_MICB1A_DISCH << (child * 4);
-			if (disch)
-				val |= MADERA_MICB1A_DISCH << (child * 4);
-			of_node_put(np);
-		}
-
-		if (mask) {
-			reg = MADERA_MIC_BIAS_CTRL_5 + (i * 2);
-			ret = regmap_update_bits(madera->regmap, reg, mask, val);
-			if (ret)
-				dev_warn(madera->dev,
-					 "Failed to write 0x%x (%d)\n",
-					 reg, ret);
-		}
-
-		snprintf(name, sizeof(name), "MICBIAS%u", i + 1);
-		np = of_get_child_by_name(root, name);
-		if (!np)
-			continue;
-
-		mask = MADERA_MICB1_LVL_MASK | MADERA_MICB1_EXT_CAP |
-			MADERA_MICB1_BYPASS | MADERA_MICB1_RATE;
-		val = 0;
-
-		max_uv = 2800000;
-		of_property_read_u32(np, "regulator-max-microvolt", &max_uv);
-		if (max_uv < 1500000)
-			max_uv = 1500000;
-		val |= ((max_uv - 1500000) / 100000) << MADERA_MICB1_LVL_SHIFT;
-
-		if (of_property_read_bool(np, "cirrus,ext-cap") ||
-		    of_property_read_bool(np, "wlf,ext-cap"))
-			val |= MADERA_MICB1_EXT_CAP;
-
-		if (madera->num_childbias[i] == 0) {
-			disch = 0;
-			of_property_read_u32(np, "regulator-active-discharge",
-					     &disch);
-			mask |= MADERA_MICB1_DISCH;
-			if (disch)
-				val |= MADERA_MICB1_DISCH;
-		}
-
-		if (of_property_read_bool(np, "regulator-allow-bypass"))
-			val |= MADERA_MICB1_BYPASS;
-
-		reg = MADERA_MIC_BIAS_CTRL_1 + i;
-		ret = regmap_update_bits(madera->regmap, reg, mask, val);
-		if (ret)
-			dev_warn(madera->dev, "Failed to write 0x%x (%d)\n",
-				 reg, ret);
-		else
-			dev_info(madera->dev,
-				 "Configured %s (0x%x): mask=0x%x val=0x%x\n",
-				 name, reg, mask, val);
-
-		of_node_put(np);
-	}
-}
-
 int madera_dev_init(struct madera *madera)
 {
 	struct device *dev = madera->dev;
@@ -786,8 +700,6 @@ int madera_dev_init(struct madera *madera)
 		dev_err(madera->dev, "Failed to init 32k clock: %d\n", ret);
 		goto err_clock;
 	}
-
-	madera_configure_micbias(madera);
 
 	pm_runtime_set_active(madera->dev);
 	pm_runtime_enable(madera->dev);
