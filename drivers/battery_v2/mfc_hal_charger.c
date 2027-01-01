@@ -23,6 +23,16 @@
 #include <linux/gpio.h>
 #include <linux/i2c.h>
 #include <linux/module.h>
+
+#if defined(CONFIG_WIRELESS_IC_PARAM)
+unsigned int wireless_chip_id_param;
+EXPORT_SYMBOL(wireless_chip_id_param);
+unsigned int wireless_fw_ver_param;
+EXPORT_SYMBOL(wireless_fw_ver_param);
+unsigned int wireless_fw_mode_param;
+EXPORT_SYMBOL(wireless_fw_mode_param);
+#endif
+
 #include <linux/slab.h>
 #include <linux/pm_runtime.h>
 #include <linux/irqdomain.h>
