@@ -1623,6 +1623,37 @@ EXPORT_SYMBOL_GPL(madera_ng_tlv);
 const DECLARE_TLV_DB_SCALE(madera_mixer_tlv, -3200, 100, 0);
 EXPORT_SYMBOL_GPL(madera_mixer_tlv);
 
+static const char * const madera_sample_rate_text[MADERA_SAMPLE_RATE_ENUM_SIZE] = {
+	"12kHz", "24kHz", "48kHz", "96kHz", "192kHz", "384kHz",
+	"11.025kHz", "22.05kHz", "44.1kHz", "88.2kHz", "176.4kHz", "352.8kHz",
+	"4kHz", "8kHz", "16kHz", "32kHz",
+};
+
+static const unsigned int madera_sample_rate_val[MADERA_SAMPLE_RATE_ENUM_SIZE] = {
+	0x01, 0x02, 0x03, 0x04, 0x05, 0x06,
+	0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E,
+	0x10, 0x11, 0x12, 0x13,
+};
+
+const struct soc_enum madera_sample_rate[] = {
+	SOC_VALUE_ENUM_SINGLE(MADERA_SAMPLE_RATE_2,
+			      MADERA_SAMPLE_RATE_2_SHIFT, 0x1f,
+			      MADERA_SAMPLE_RATE_ENUM_SIZE,
+			      madera_sample_rate_text,
+			      madera_sample_rate_val),
+	SOC_VALUE_ENUM_SINGLE(MADERA_SAMPLE_RATE_3,
+			      MADERA_SAMPLE_RATE_3_SHIFT, 0x1f,
+			      MADERA_SAMPLE_RATE_ENUM_SIZE,
+			      madera_sample_rate_text,
+			      madera_sample_rate_val),
+	SOC_VALUE_ENUM_SINGLE(MADERA_ASYNC_SAMPLE_RATE_2,
+			      MADERA_ASYNC_SAMPLE_RATE_2_SHIFT, 0x1f,
+			      MADERA_SAMPLE_RATE_ENUM_SIZE,
+			      madera_sample_rate_text,
+			      madera_sample_rate_val),
+};
+EXPORT_SYMBOL_GPL(madera_sample_rate);
+
 const char * const madera_rate_text[MADERA_RATE_ENUM_SIZE] = {
 	"SYNCCLK rate 1", "SYNCCLK rate 2", "SYNCCLK rate 3",
 	"ASYNCCLK rate 1", "ASYNCCLK rate 2",
@@ -1633,6 +1664,105 @@ const unsigned int madera_rate_val[MADERA_RATE_ENUM_SIZE] = {
 	0x0, 0x1, 0x2, 0x8, 0x9,
 };
 EXPORT_SYMBOL_GPL(madera_rate_val);
+
+const struct soc_enum madera_output_ext_rate =
+	SOC_VALUE_ENUM_SINGLE(MADERA_OUTPUT_RATE_1,
+			      MADERA_OUT_RATE_SHIFT,
+			      MADERA_OUT_RATE_MASK >> MADERA_OUT_RATE_SHIFT,
+			      MADERA_RATE_ENUM_SIZE,
+			      madera_rate_text,
+			      madera_rate_val);
+EXPORT_SYMBOL_GPL(madera_output_ext_rate);
+
+const struct soc_enum madera_fx_rate =
+	SOC_VALUE_ENUM_SINGLE(MADERA_FX_CTRL1,
+			      MADERA_FX_RATE_SHIFT, 0xf,
+			      MADERA_RATE_ENUM_SIZE,
+			      madera_rate_text,
+			      madera_rate_val);
+EXPORT_SYMBOL_GPL(madera_fx_rate);
+
+const struct soc_enum madera_input_rate[] = {
+	SOC_VALUE_ENUM_SINGLE(MADERA_IN1L_RATE_CONTROL,
+			      MADERA_IN1L_RATE_SHIFT,
+			      MADERA_IN1L_RATE_MASK >> MADERA_IN1L_RATE_SHIFT,
+			      MADERA_SYNC_RATE_ENUM_SIZE,
+			      madera_rate_text,
+			      madera_rate_val),
+	SOC_VALUE_ENUM_SINGLE(MADERA_IN1R_RATE_CONTROL,
+			      MADERA_IN1R_RATE_SHIFT,
+			      MADERA_IN1R_RATE_MASK >> MADERA_IN1R_RATE_SHIFT,
+			      MADERA_SYNC_RATE_ENUM_SIZE,
+			      madera_rate_text,
+			      madera_rate_val),
+	SOC_VALUE_ENUM_SINGLE(MADERA_IN2L_RATE_CONTROL,
+			      MADERA_IN2L_RATE_SHIFT,
+			      MADERA_IN2L_RATE_MASK >> MADERA_IN2L_RATE_SHIFT,
+			      MADERA_SYNC_RATE_ENUM_SIZE,
+			      madera_rate_text,
+			      madera_rate_val),
+	SOC_VALUE_ENUM_SINGLE(MADERA_IN2R_RATE_CONTROL,
+			      MADERA_IN2R_RATE_SHIFT,
+			      MADERA_IN2R_RATE_MASK >> MADERA_IN2R_RATE_SHIFT,
+			      MADERA_SYNC_RATE_ENUM_SIZE,
+			      madera_rate_text,
+			      madera_rate_val),
+	SOC_VALUE_ENUM_SINGLE(MADERA_IN3L_RATE_CONTROL,
+			      MADERA_IN3L_RATE_SHIFT,
+			      MADERA_IN3L_RATE_MASK >> MADERA_IN3L_RATE_SHIFT,
+			      MADERA_SYNC_RATE_ENUM_SIZE,
+			      madera_rate_text,
+			      madera_rate_val),
+	SOC_VALUE_ENUM_SINGLE(MADERA_IN3R_RATE_CONTROL,
+			      MADERA_IN3R_RATE_SHIFT,
+			      MADERA_IN3R_RATE_MASK >> MADERA_IN3R_RATE_SHIFT,
+			      MADERA_SYNC_RATE_ENUM_SIZE,
+			      madera_rate_text,
+			      madera_rate_val),
+	SOC_VALUE_ENUM_SINGLE(MADERA_IN4L_RATE_CONTROL,
+			      MADERA_IN4L_RATE_SHIFT,
+			      MADERA_IN4L_RATE_MASK >> MADERA_IN4L_RATE_SHIFT,
+			      MADERA_SYNC_RATE_ENUM_SIZE,
+			      madera_rate_text,
+			      madera_rate_val),
+	SOC_VALUE_ENUM_SINGLE(MADERA_IN4R_RATE_CONTROL,
+			      MADERA_IN4R_RATE_SHIFT,
+			      MADERA_IN4R_RATE_MASK >> MADERA_IN4R_RATE_SHIFT,
+			      MADERA_SYNC_RATE_ENUM_SIZE,
+			      madera_rate_text,
+			      madera_rate_val),
+};
+EXPORT_SYMBOL_GPL(madera_input_rate);
+
+int madera_in_rate_put(struct snd_kcontrol *kcontrol,
+		       struct snd_ctl_elem_value *ucontrol)
+{
+	struct snd_soc_component *component =
+		snd_soc_kcontrol_component(kcontrol);
+	struct snd_soc_dapm_context *dapm =
+		snd_soc_component_get_dapm(component);
+	struct soc_enum *e = (struct soc_enum *)kcontrol->private_value;
+	unsigned int reg, mask;
+	int ret = 0;
+
+	snd_soc_dapm_mutex_lock(dapm);
+
+	/* Cannot change rate on an active input */
+	reg = snd_soc_component_read(component, MADERA_INPUT_ENABLES);
+	mask = (e->reg - MADERA_IN1L_CONTROL) / 4;
+	mask ^= 0x1; /* Flip bottom bit for channel order */
+
+	if (reg & (1 << mask)) {
+		ret = -EBUSY;
+		goto exit;
+	}
+
+	ret = snd_soc_put_enum_double(kcontrol, ucontrol);
+exit:
+	snd_soc_dapm_mutex_unlock(dapm);
+	return ret;
+}
+EXPORT_SYMBOL_GPL(madera_in_rate_put);
 
 static const char * const madera_dfc_width_text[MADERA_DFC_WIDTH_ENUM_SIZE] = {
 	"8 bit", "16 bit", "20 bit", "24 bit", "32 bit",

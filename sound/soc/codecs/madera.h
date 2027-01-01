@@ -332,6 +332,11 @@ extern const char * const madera_rate_text[MADERA_RATE_ENUM_SIZE];
 extern const unsigned int madera_rate_val[MADERA_RATE_ENUM_SIZE];
 
 extern const struct soc_enum madera_sample_rate[];
+extern const struct soc_enum madera_output_ext_rate;
+extern const struct soc_enum madera_input_rate[];
+extern const struct soc_enum madera_fx_rate;
+int madera_in_rate_put(struct snd_kcontrol *kcontrol,
+		       struct snd_ctl_elem_value *ucontrol);
 extern const struct soc_enum madera_isrc_fsl[];
 extern const struct soc_enum madera_isrc_fsh[];
 extern const struct soc_enum madera_asrc1_rate[];
