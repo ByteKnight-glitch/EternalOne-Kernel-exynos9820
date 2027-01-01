@@ -62,6 +62,24 @@ make -j$(nproc) O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 LLVM_IA
 ```
 See [`RESEARCH_ROADMAP.md`](RESEARCH_ROADMAP.md) for the complete bring-up history, architecture notes, and milestone log.
 
+## Adding another Exynos 9820/9825 device
+
+This tree is currently configured and validated for the Galaxy Note 10+ `d2s`; sharing an Exynos SoC does not make another phone plug-and-play. Treat each model and hardware revision as a separate board port, and use that device's stock DTB/DTBOs, vendor kernel sources, and firmware as references.
+
+1. **Identify the exact target.** Record the model/codename, Exynos variant (9820 or 9825), board/hardware revisions, and the matching stock firmware. Do not assume that a 9820 device can use the 9825 board configuration, or vice versa.
+2. **Port the device tree.** Reuse the SoC-level definitions under `arch/arm64/boot/dts/exynos/` (for example `exynos9820.dts` or `exynos9825.dts`) where applicable, then add the target's board-specific DT/DTBO data. Adapt panel, touch, regulators, GPIOs, sensors, cameras, memory reservations, and other peripherals from the target's own sources; do not copy `d2s` values blindly. Register new DTB/DTBO targets in the relevant Kbuild Makefiles and ensure the boot-image packaging step includes the right files.
+3. **Create a separate kernel config.** Add a target-specific `arch/arm64/configs/exynos9820_<codename>_510_defconfig` or `exynos9825_<codename>_510_defconfig`, using `exynos9825_d2s_510_defconfig` only as a starting reference. Enable the drivers required by that board, update its local version, and remove or replace machine-specific settings such as the `d2s` initramfs path. Keep the existing `d2s` config unchanged.
+4. **Build and validate incrementally.** Configure and build the new config, then build/package its DTB and overlays with the target's required toolchain and image format. Check the resulting config and DTB/DTBOs against the stock firmware before testing boot; bring up and verify critical hardware (storage, display, input, power, and radios) one subsystem at a time.
+
+For example, after adding a config named for the target codename:
+
+```bash
+make O=out ARCH=arm64 exynos9825_<codename>_510_defconfig
+make -j$(nproc) O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 LLVM_IAS=1 Image
+```
+
+Replace `exynos9825` with `exynos9820` when appropriate. These commands build the kernel image only; they do not automatically add or package a new device's DTB/DTBOs.
+
 ---
 
 ## Credits & Attribution
