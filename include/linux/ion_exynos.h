@@ -58,7 +58,7 @@ static inline bool ion_cached_hwrender(struct dma_buf *dmabuf)
 }
 #endif
 
-#if defined(CONFIG_EXYNOS_IOVMM) && defined(CONFIG_ION_EXYNOS)
+#if defined(CONFIG_EXYNOS_IOVMM)
 #define IOMMU_EXYNOS_SECURE	(1 << 0)
 
 dma_addr_t ion_iovmm_map(struct dma_buf_attachment *attachment,

@@ -128,7 +128,7 @@ int mfc_mem_ion_alloc(struct mfc_dev *dev,
 		goto err_map;
 	}
 
-	special_buf->daddr = ion_iovmm_map(special_buf->attachment, 0,
+	special_buf->daddr = iovmm_map(dev->device, special_buf->sgt->sgl, 0,
 			special_buf->size, DMA_BIDIRECTIONAL, 0);
 	if (IS_ERR_VALUE(special_buf->daddr)) {
 		mfc_err_dev("Failed to allocate iova (err 0x%p)\n",

@@ -20,6 +20,8 @@
 #include <linux/debugfs.h>
 #include <linux/delay.h>
 
+#include <linux/dma-buf.h>
+#include <linux/ion_exynos.h>
 #include <linux/exynos_iovmm.h>
 
 #include "exynos-iommu.h"
@@ -827,3 +829,49 @@ void iovmm_set_fault_handler(struct device *dev,
 	if (ret)
 		dev_err(dev, "Failed to add fault handler\n");
 }
+
+#if !defined(CONFIG_ION_EXYNOS)
+dma_addr_t ion_iovmm_map(struct dma_buf_attachment *attachment,
+			 off_t offset, size_t size,
+			 enum dma_data_direction direction, int prop)
+{
+	struct sg_table *sgt;
+	dma_addr_t iova;
+
+	if (!attachment || !attachment->dev || !attachment->dmabuf)
+		return -EINVAL;
+
+	sgt = dma_buf_map_attachment(attachment, direction);
+	if (IS_ERR(sgt))
+		return PTR_ERR(sgt);
+
+	iova = iovmm_map(attachment->dev, sgt->sgl, offset, size, direction, prop);
+	dma_buf_unmap_attachment(attachment, sgt, direction);
+	return iova;
+}
+EXPORT_SYMBOL(ion_iovmm_map);
+
+void ion_iovmm_unmap(struct dma_buf_attachment *attachment, dma_addr_t iova)
+{
+	if (!attachment || !attachment->dev)
+		return;
+	iovmm_unmap(attachment->dev, iova);
+}
+EXPORT_SYMBOL(ion_iovmm_unmap);
+
+dma_addr_t ion_iovmm_map_attr(struct dma_buf_attachment *attachment,
+			      off_t offset, size_t size,
+			      enum dma_data_direction direction, int prop,
+			      int map_attr)
+{
+	return ion_iovmm_map(attachment, offset, size, direction, prop);
+}
+EXPORT_SYMBOL(ion_iovmm_map_attr);
+
+void ion_iovmm_unmap_attr(struct dma_buf_attachment *attachment,
+			  dma_addr_t iova, int map_attr)
+{
+	ion_iovmm_unmap(attachment, iova);
+}
+EXPORT_SYMBOL(ion_iovmm_unmap_attr);
+#endif
