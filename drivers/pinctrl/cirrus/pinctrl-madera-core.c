@@ -12,6 +12,7 @@
 #include <linux/slab.h>
 #include <linux/pinctrl/machine.h>
 #include <linux/pinctrl/pinctrl.h>
+#include <linux/pinctrl/consumer.h>
 #include <linux/pinctrl/pinmux.h>
 #include <linux/pinctrl/pinconf.h>
 #include <linux/pinctrl/pinconf-generic.h>
@@ -1074,6 +1075,26 @@ static int madera_pin_probe(struct platform_device *pdev)
 	}
 
 	platform_set_drvdata(pdev, priv);
+
+	/* Samsung d2s DT defines pinctrl-names = "active" (not "default") for aif1/aif3 */
+	{
+		struct pinctrl *p = devm_pinctrl_get(&pdev->dev);
+
+		if (!IS_ERR(p)) {
+			struct pinctrl_state *st = pinctrl_lookup_state(p, "active");
+
+			if (!IS_ERR(st)) {
+				ret = pinctrl_select_state(p, st);
+				if (ret)
+					dev_err(priv->dev,
+						"Failed to select active pinctrl state: %d\n",
+						ret);
+				else
+					dev_info(priv->dev,
+						 "Selected madera-pinctrl active state\n");
+			}
+		}
+	}
 
 	dev_dbg(priv->dev, "pinctrl probed ok\n");
 
