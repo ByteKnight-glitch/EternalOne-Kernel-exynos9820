@@ -1292,7 +1292,7 @@ static const struct v4l2_ioctl_ops mfc_dec_ioctl_ops = {
 	.vidioc_queryctrl		= mfc_dec_queryctrl,
 	.vidioc_g_ctrl			= mfc_dec_g_ctrl,
 	.vidioc_s_ctrl			= mfc_dec_s_ctrl,
-/* vidioc_g/s_crop removed in 5.2 */
+	.vidioc_g_crop			= mfc_dec_g_crop,
 	.vidioc_g_ext_ctrls		= mfc_dec_g_ext_ctrls,
 };
 

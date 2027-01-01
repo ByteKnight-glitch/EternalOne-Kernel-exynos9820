@@ -50,3 +50,4 @@ obj-$(CONFIG_WIRELESS_CHARGER_MFC_S2MIW04)	+= mfc_s2miw04_charger.o
 obj-$(CONFIG_CHARGER_PCA9468)	+= pca9468_charger.o
 ccflags-y += -Wno-vla-extension -Wno-unused-variable -Wno-unused-function -Wno-sometimes-uninitialized
 ccflags-y += -Wno-switch
+ccflags-y += -Wno-unused-label
