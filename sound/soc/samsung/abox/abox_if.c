@@ -821,7 +821,8 @@ int abox_if_hw_params_fixup(struct snd_soc_dai *dai,
 			dai->channels != channels)
 		channels = dai->channels;
 	if (dai->driver->symmetric_samplebits && dai->sample_bits &&
-			dai->sample_bits != width)
+			dai->sample_bits != width &&
+			!(width == 24 && dai->sample_bits == 32))
 		width = dai->sample_bits;
 
 	if (rate)
