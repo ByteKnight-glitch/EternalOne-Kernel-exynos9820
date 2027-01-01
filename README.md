@@ -4,6 +4,7 @@
   <a href="https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/commits/5.10-gki-research"><img loading="lazy" src="https://img.shields.io/github/last-commit/ByteKnight-glitch/EternalOne-Kernel-exynos9820/5.10-gki-research?style=for-the-badge"/></a>
   <img loading="lazy" src="https://img.shields.io/badge/Linux-5.10.276%20GKI%202.0-2979FF?style=for-the-badge&logo=linux&logoColor=white"/>
   <img loading="lazy" src="https://img.shields.io/badge/Target-One%20UI%209.0%20%2F%20Android%2017-success?style=for-the-badge"/>
+  <a href="https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820/releases/tag/v5.10.276-d2s-r118"><img loading="lazy" src="https://img.shields.io/badge/Pre--release-r118-orange?style=for-the-badge&logo=github"/></a>
 </p>
 
 <p align="center">Live-booting <strong>Linux 5.10.276 (<code>android12-5.10-lts</code> GKI 2.0)</strong> forward-port for <strong>Samsung Exynos 9825 (Galaxy Note 10+ <code>d2s</code>)</strong>, running <strong>Eternal One 9.0 (One UI 9.0 / Android 17)</strong> on physical hardware.</p>
@@ -26,30 +27,30 @@
 | :--- | :--- | :---: | :--- |
 | **Boot / Android 17 / One UI 9.0** | `android12-5.10-lts` (`5.10.276`) | ✅ **Live** | Boots to unlocked One UI 9.0 Home Screen |
 | **Storage & Security (FBE / Keymaster)** | UFS 3.0 + TEEGRIS 3.1 (`tzdev`) | ✅ **Live** | Keymaster 4.0 + FBE `/data` decrypt working |
-| **Display (1440×3040 OLED)** | `dpu20` + `s6e3ha9` + `s2dos05` + `panel_bl` | ✅ **Live** | Full brightness scaling (`×100`), adaptive brightness |
+| **Display (1440×3040 OLED)** | `dpu20` + `s6e3ha9` + `s2dos05` + `panel_bl` | ✅ **Live (`r109`)** | Full brightness scaling (`×100`), adaptive brightness, Gallery DPU20 `acq_fence` fix |
 | **GPU & Graphics** | Mali-G76 (`bv_r38p1`) + ACPM DVFS | ✅ **Live** | `/dev/mali0` + live DVFS/ASV clock scaling |
 | **Touchscreen & DT2W** | `sec_ts` (`y771_d`) + Sponge AOT | ✅ **Live** | Multi-touch + Double-Tap-to-Wake working |
 | **S-Pen** | `wacom_w90xx` (`10-0056`) | ✅ **Live** | Hover & stylus input working |
 | **Ultrasonic Fingerprint** | `QBT2000` (`drivers/fingerprint/`) + TEEGRIS | ✅ **Live** | Verified live unlock (`FW 2.0.2.1008`, `HAL deaths: 0`) |
 | **USB 3.1 / ADB** | `dwc3-exynos` + `phy-exynos-usbdrd` + `max77705` | ✅ **Live** | Stable USB 3.1 ADB (`~90 MB/s`) with screen-off keep-alive |
-| **Battery / Power** | `max77705` + `exynos_adc` | ✅ **Live** | Live battery % & temperature reporting |
+| **Battery, Wired & Wireless Charging** | `max77705` + `exynos_adc` + `mfc_hal_charger` (`S2MIW04`/IDT) | ✅ **Live (`r113`)** | Live battery/temp, wired VBUS/BC1.2/CC charging (`r110`), wireless charging & Wireless PowerShare (`r113`) |
 | **Bluetooth & BLE** | `bcm43xx` + `samsung_exynos` UART + `pcal6524` | ✅ **Live** | `State: ON`, `0 crashes`, BLE active (`/dev/ttySAC1`) |
-| **Hardware Video Codec (MFC)** | `exynos/mfc` (`/dev/video6..11`) | ✅ **Live** | All 6 V4L2 decoder/encoder nodes registered |
+| **Hardware Video Codec (MFC)** | `exynos/mfc` (`/dev/video6..11`) + `exynos-iovmm` | ✅ **Live (`r113`)** | 1080p/4K 30 FPS HW encoding (`ion_iovmm_map`, `r112`) & Gallery HW playback (`mfc_dec_g_crop`, `r113`) |
 | **CPUFreq / Devfreq / Thermal** | `exynos-acme` + `acpm_dvfs` + `fvmap` + `exynos-tmu` | ✅ **Live** | 3 CPU clusters (`schedutil`), 10 devfreq buses, 7 TMU zones |
 | **Real Exynos PM QoS** | `drivers/soc/samsung/exynos_pm_qos.c` | ✅ **Live** | Honors DPU `MIF`/`INT`/`DISP` floors (`1794`/`534`/`400 MHz`), fixes display stripes |
 | **Exynos UFC (`sdhms`) & TZ-Safe SPI** | `exynos-ufc` + `spi-s3c64xx-exynos` | ✅ **Live** | `sdhms` `0 crashes`; TZ-protected SPI-1 (FP) & SPI-7 (eSE) skipped safely |
 | **Cellular Modem (`S5000AP`)** | `mcu_ipc` + `shm_ipc` + `modem_v1` | ✅ **Live** | Baseband `N975FXXS9HWG9`, `cpboot-daemon`, `ril-daemon`, `cass` running |
 | **Wi-Fi 6 (`BCM4375`)** | `bcmdhd_101_16` + `pcie-exynos-host-v0` + `dhd_custom_exynos` | ✅ **Live** | PCIe0 `0000:01:00.0`, `wlan0`/`swlan0`/`p2p0`, FW `18.41.117` via `ueventd` |
 | **Reboot / Recovery / Power-Off** | `exynos9820-reboot.c` (PMU `INFORM2/3` + `SWRESET`/`PS_HOLD`) | ✅ **Live** | `adb reboot recovery`, normal reboot, and power-off working (`5.10.237-android12-9-31999025-abN975FXXU9HXJ1`) |
-| **Full Audio (Speakers + Mic + VDMA)** | `abox` (`Calliope`) + `abox_vdma` + `cs47l92` + dual `cs35l40` + `vts` + `d_madera` | ✅ **Live (`r105`)** | Real DAPM endpoints (`UAIF1 32-bit/4ch/48kHz`), DSP1 `spk-prot.wmfw` booted, `abox_vdma` virtual PCMs (`pcmC1D0/20..23`) live |
+| **Full Audio (Speakers + Mic + VDMA)** | `abox` (`Calliope2`) + `abox_vdma` + `cs47l92` + dual `cs35l40` + `vts` + `d_madera` | ✅ **Live (`r118`)** | Dual speakers (`spk-prot.wmfw`), Calliope2 extra DSP FWs (`txse1/2/3`, `rxse`, DRAM `0x1E00000`), `madera-pinctrl` `active` (`AIF1/AIF3`), `CS47L92` rate controls + `1.8V`/`ext-cap` `MICBIAS1/2`, and 24-bit `UAIF0` `S24_LE` BCLK fix for clean mic capture |
 | **Vibration / Haptics** | `cs40l2x` (`16-0040`) + `sec_vibrator` + `timed_output` | ✅ **Live (`r84`)** | `IVibrator/default` bound, linear haptic motor working |
 | **Sensors (SensorHub SSP/BBD)** | `drivers/sensorhub/brcm/` (`BCM4775` SPI + `CONFIG_GPIO_SYSFS`) | ✅ **Live (`r86`)** | 33 h/w sensors (`LSM6DSO` accel/gyro, `AK09916C` mag, `LPS22H` baro, `TMD4907` light/prox), `RC:0 EC:0` |
-| **Root (KernelSU-Next + ReZygisk)** | `KernelSU-Next` dev (`v3.4.2`) + ReZygisk | ✅ **Live (`r75`)** | Full root ADB & app management working |
+| **Root (KernelSU-Next + ReZygisk)** | `KernelSU-Next` `dev` (`v3.4.2`, build `33809`) + ReZygisk | ✅ **Live (`r111`)** | Rebased onto `11c5ff88`, full root ADB & app management working |
 | **2D Graphics (`Exynos G2D` + `Scaler`)** | `drivers/gpu/exynos/g2d/` (`/dev/g2d`) + `exynos/scaler` (`/dev/video50`, `/dev/m2m1shot_scaler0`) | ✅ **Live (`r100`)** | Real `iovmm_map`/`unmap` SysMMU support, V4L2 crop ioctls fixed for `libacryl`/`ExynosHWC` |
 | **Camera (`fimc-is2` + SMFC + GDC + OIS)** | `fimc-is2` (DDK + RTA + OIS MCU) + `s2mpb02`/`03` + `smfc` (`/dev/video12`) + `camerapp-gdc` | ✅ **Live (`r104`)** | Live viewfinder (DPU20 DPP fix), rear lenses (`0.5x/1x/2x/4x`), and real photo capture working (`smfc` `is_multiplanar` + `vb2-dma-sg` IOVMM) |
 | **SMB3 Server & Client (Storage Share)** | `fs/ksmbd/` (`CONFIG_SMB_SERVER=y`) + `fs/cifs/` (`CONFIG_CIFS=y`) | ✅ **Built (`r108`)** | Backported `namjaejeon/ksmbd` in-kernel SMB3 server + CIFS client for One UI Storage Share |
 | **GKI LKM CFI Compatibility** | `kernel/module.c` (`__cfi_slowpath` stubs) | ✅ **Live (`r107`)** | Exports `__cfi_slowpath` / `__cfi_slowpath_diag` stubs when `!CONFIG_CFI_CLANG` for GKI LKM compatibility |
-| **SuSFS v2.4.0 + ThinLTO** | `susfs4ksu` `v2.4.0` + `CONFIG_LTO_CLANG_THIN=y` + release cmdline | ✅ **Live (`r106`)** | Full inline SuSFS v2.4.0 hooks with KernelSU-Next, ThinLTO enabled, bring-up log spam cleaned |
+| **SuSFS v2.4.0 + AVC Spoofing + ThinLTO** | `susfs4ksu` `v2.4.0` + `CONFIG_LTO_CLANG_THIN=y` + release cmdline | ✅ **Live (`r111`)** | Full inline SuSFS v2.4.0 hooks + AVC Log Spoofing (`CMD_SUSFS_ENABLE_AVC_LOG_SPOOFING`), ThinLTO enabled |
 
 ---
 
