@@ -592,6 +592,15 @@ static int abox_dump_platform_probe(struct snd_soc_component *platform)
 	return 0;
 }
 
+static void abox_dump_pcm_private_free(struct snd_pcm *pcm)
+{
+	struct snd_pcm_substream *substream =
+		pcm->streams[SNDRV_PCM_STREAM_CAPTURE].substream;
+
+	if (substream)
+		substream->dma_buffer.area = NULL;
+}
+
 static int abox_dump_platform_new(struct snd_soc_component *__cmpnt, struct snd_soc_pcm_runtime *runtime)
 {
 	struct device *dev = abox_rtd_to_cmpnt(runtime)->dev;
@@ -609,6 +618,7 @@ static int abox_dump_platform_new(struct snd_soc_component *__cmpnt, struct snd_
 	dmab->area = info->buffer.area;
 	dmab->addr = info->buffer.addr;
 	dmab->bytes = info->buffer.bytes;
+	pcm->private_free = abox_dump_pcm_private_free;
 
 	return 0;
 }

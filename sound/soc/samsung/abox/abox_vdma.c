@@ -324,6 +324,8 @@ static int abox_vdma_platform_probe(struct snd_soc_component *platform)
 	return 0;
 }
 
+static void abox_vdma_pcm_private_free(struct snd_pcm *pcm);
+
 static int abox_vdma_platform_new(struct snd_soc_component *__cmpnt, struct snd_soc_pcm_runtime *soc_rtd)
 {
 	struct device *dev = abox_rtd_to_cmpnt(soc_rtd)->dev;
@@ -373,7 +375,16 @@ static int abox_vdma_platform_new(struct snd_soc_component *__cmpnt, struct snd_
 		info->rtd[i].substream = substream;
 	}
 
+	pcm->private_free = abox_vdma_pcm_private_free;
+
 	return 0;
+}
+
+static void abox_vdma_platform_free(struct snd_soc_component *__cmpnt, struct snd_pcm *pcm);
+
+static void abox_vdma_pcm_private_free(struct snd_pcm *pcm)
+{
+	abox_vdma_platform_free(NULL, pcm);
 }
 
 static void abox_vdma_platform_free(struct snd_soc_component *__cmpnt, struct snd_pcm *pcm)

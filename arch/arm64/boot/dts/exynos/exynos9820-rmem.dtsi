@@ -147,7 +147,7 @@
 			};
 			log_pstore {
 				compatible = "ramoops";
-				reg = <0 0xeb300000 0x8000>;
+				reg = <0 0xed210000 0x00100000>;
 				record-size = <0x00020000>;
 				console-size = <0x00080000>;
 				pmsg-size = <0x00020000>;
