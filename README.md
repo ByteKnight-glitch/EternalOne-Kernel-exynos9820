@@ -54,6 +54,9 @@
 
 ---
 
+## Known Issues
+- **Face Recognition (userspace / TEEGRIS Blowfish TA):** Kernel TEEGRIS (`tzdev`), `SEC_FR` TA (`00000000-0000-0000-0000-5345435f4652`), front camera, and `face_cam_helper` are operational with zero SELinux denials, and `FaceBridge` (`libFaceService.so`) matches the stock N975F ABI, but the proprietary Blowfish TA currently exits early in `~1.5 ms` returning `ret=1, prog=0, state=0`. Ultrasonic Fingerprint (`QBT2000`) works normally.
+
 ## Building Locally
 ```bash
 git clone -b 5.10-gki-research https://github.com/ByteKnight-glitch/EternalOne-Kernel-exynos9820.git
